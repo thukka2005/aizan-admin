@@ -92,21 +92,11 @@
     }
 
     @keyframes floatOrb {
-      0% {
-        transform: translate(0px, 0px) rotate(0deg) scale(1);
-      }
-      25% {
-        transform: translate(38px, -34px) rotate(90deg) scale(1.12);
-      }
-      50% {
-        transform: translate(-24px, -56px) rotate(180deg) scale(0.92);
-      }
-      75% {
-        transform: translate(-42px, 24px) rotate(270deg) scale(1.08);
-      }
-      100% {
-        transform: translate(0px, 0px) rotate(360deg) scale(1);
-      }
+      0% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      25% { transform: translate(38px, -34px) rotate(90deg) scale(1.12); }
+      50% { transform: translate(-24px, -56px) rotate(180deg) scale(0.92); }
+      75% { transform: translate(-42px, 24px) rotate(270deg) scale(1.08); }
+      100% { transform: translate(0px, 0px) rotate(360deg) scale(1); }
     }
 
     /* கண்ணாடி மேல் பட்டை */
@@ -199,9 +189,7 @@
       transition: 0.2s ease;
     }
 
-    .logout-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
     .container {
       position: relative;
@@ -557,6 +545,16 @@
         <button class="primary-btn" onclick="handleAdminLogin()">Open Main Menu</button>
       </div>
 
+      <!-- Profile Photo Link Add Box (Auth Page) -->
+      <div class="sub-box">
+        <label>Top Circle Photo Link (URL)</label>
+        <div class="inline-add">
+          <input type="url" id="authAvatarLinkInput" placeholder="Paste image link (https://...)" />
+          <button type="button" class="small-btn" onclick="saveAvatarLinkFrom('authAvatarLinkInput', 'authAvatarMsg')">Add Link</button>
+        </div>
+        <div class="status" id="authAvatarMsg"></div>
+      </div>
+
       <div class="status" id="authMsg"></div>
     </div>
 
@@ -657,6 +655,16 @@
     <div id="adminArea" style="display:none;">
       <div class="card">
         <h2 class="section-title">Main Menu (Admin Control)</h2>
+
+        <!-- Profile Photo Link Add Box (Admin Page) -->
+        <div class="sub-box">
+          <label>Top Circle Photo Link (For All Resellers &amp; Admin)</label>
+          <div class="inline-add">
+            <input type="url" id="adminAvatarLinkInput" placeholder="Paste image link (https://...)" />
+            <button type="button" class="small-btn" onclick="saveAvatarLinkFrom('adminAvatarLinkInput', 'adminAvatarMsg')">Add Link</button>
+          </div>
+          <div class="status" id="adminAvatarMsg"></div>
+        </div>
 
         <label>Reseller Username</label>
         <input type="text" id="verifyUser" placeholder="Enter reseller username" />
@@ -815,16 +823,16 @@
   </main>
 
   <script>
-    // உங்கள் 29872.jpg படத்தை எல்லா இடங்களிலும் (Reseller, Any Reseller, Main Admin) காட்ட நிலையான சுயவிவரப் படம்
-    const TOP_PROFILE_IMAGE = "29872.jpg";
+    const DEFAULT_AVATAR_LINK = "";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const SESSION_KEY = "aizan_session_v21";
-    const BUNDLES_KEY = "aizan_bundles_v21";
-    const PROFILES_KEY = "aizan_profiles_v21";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v21";
-    const TOPUPS_KEY = "aizan_topups_v21";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v21";
+    const AVATAR_LINK_KEY = "aizan_top_avatar_link_v22";
+    const SESSION_KEY = "aizan_session_v22";
+    const BUNDLES_KEY = "aizan_bundles_v22";
+    const PROFILES_KEY = "aizan_profiles_v22";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v22";
+    const TOPUPS_KEY = "aizan_topups_v22";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v22";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
@@ -848,10 +856,38 @@
       }
     }
 
+    function getAvatarLink() {
+      const saved = localStorage.getItem(AVATAR_LINK_KEY);
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_AVATAR_LINK;
+    }
+
+    function saveAvatarLinkFrom(inputId, msgId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const link = inp.value.trim();
+      localStorage.setItem(AVATAR_LINK_KEY, link);
+      syncAvatarInputs();
+      renderTopProfileAvatar();
+      setGreenSuccess(msgId, link ? "Successful! Photo link updated." : "Cleared photo link.", 3000);
+    }
+
+    function syncAvatarInputs() {
+      const currentLink = getAvatarLink();
+      const authInp = document.getElementById("authAvatarLinkInput");
+      const adminInp = document.getElementById("adminAvatarLinkInput");
+      if (authInp) authInp.value = currentLink;
+      if (adminInp) adminInp.value = currentLink;
+    }
+
     function renderTopProfileAvatar() {
       const avatarEl = document.getElementById("topProfileAvatar");
       if (!avatarEl) return;
-      avatarEl.innerHTML = `<img src="${TOP_PROFILE_IMAGE}" alt="Aizan Admin Profile" onerror="this.style.display='none'; this.parentElement.textContent='A';" />`;
+      const link = getAvatarLink();
+      if (link) {
+        avatarEl.innerHTML = `<img src="${escapeHtml(link)}" alt="Profile" onerror="this.style.display='none'; this.parentElement.textContent='A';" />`;
+      } else {
+        avatarEl.textContent = "A";
+      }
     }
 
     function getUser(u) {
@@ -886,6 +922,7 @@
       if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
       if (!localStorage.getItem(TOPUPS_KEY)) localStorage.setItem(TOPUPS_KEY, "[]");
       if (!localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY)) localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, "[]");
+      syncAvatarInputs();
       renderTopProfileAvatar();
     }
 
@@ -1795,6 +1832,7 @@
     }
 
     function render() {
+      syncAvatarInputs();
       renderTopProfileAvatar();
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) {
