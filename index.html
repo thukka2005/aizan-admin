@@ -17,7 +17,6 @@
       position: relative;
     }
 
-    /* பல வண்ண சிறிய வட்டங்கள் சுற்றித் திரியும் பின்னணி */
     .orb-bg {
       position: fixed;
       inset: 0;
@@ -99,7 +98,6 @@
       100% { transform: translate(0px, 0px) rotate(360deg) scale(1); }
     }
 
-    /* கண்ணாடி மேல் பட்டை */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -199,7 +197,6 @@
       padding: 0 14px 52px;
     }
 
-    /* கண்ணாடி கார்டுகள் */
     .card {
       background: rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(18px);
@@ -425,6 +422,8 @@
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
     }
 
     .approve-btn {
@@ -473,6 +472,23 @@
 
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: bold; }
     .item-sub { margin-top: 6px; color: #d8c7ff; font-size: 12px; word-break: break-all; }
+
+    .key-link-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(9, 5, 20, 0.6);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #a5f3fc;
+      word-break: break-all;
+    }
+
     .action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
 
@@ -488,7 +504,6 @@
   </style>
 </head>
 <body>
-  <!-- கலர் கலரான சிறிய கண்ணாடி வட்டங்கள் -->
   <div class="orb-bg" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -543,16 +558,6 @@
         <label>Main Admin PIN</label>
         <input type="password" id="adminPinInput" placeholder="Enter Admin PIN" />
         <button class="primary-btn" onclick="handleAdminLogin()">Open Main Menu</button>
-      </div>
-
-      <!-- Profile Photo Link Add Box (Auth Page) -->
-      <div class="sub-box">
-        <label>Top Circle Photo Link (URL)</label>
-        <div class="inline-add">
-          <input type="url" id="authAvatarLinkInput" placeholder="Paste image link (https://...)" />
-          <button type="button" class="small-btn" onclick="saveAvatarLinkFrom('authAvatarLinkInput', 'authAvatarMsg')">Add Link</button>
-        </div>
-        <div class="status" id="authAvatarMsg"></div>
       </div>
 
       <div class="status" id="authMsg"></div>
@@ -656,16 +661,6 @@
       <div class="card">
         <h2 class="section-title">Main Menu (Admin Control)</h2>
 
-        <!-- Profile Photo Link Add Box (Admin Page) -->
-        <div class="sub-box">
-          <label>Top Circle Photo Link (For All Resellers &amp; Admin)</label>
-          <div class="inline-add">
-            <input type="url" id="adminAvatarLinkInput" placeholder="Paste image link (https://...)" />
-            <button type="button" class="small-btn" onclick="saveAvatarLinkFrom('adminAvatarLinkInput', 'adminAvatarMsg')">Add Link</button>
-          </div>
-          <div class="status" id="adminAvatarMsg"></div>
-        </div>
-
         <label>Reseller Username</label>
         <input type="text" id="verifyUser" placeholder="Enter reseller username" />
 
@@ -710,6 +705,9 @@
             <label>Key</label>
             <input type="text" id="bundleKey" placeholder="Enter key" />
 
+            <label>Link (for this Name)</label>
+            <input type="url" id="bundleLink" placeholder="Enter download / access link for this name" />
+
             <div class="row-2">
               <button class="primary-btn" onclick="saveBundle(false)">All Save</button>
               <button class="approve-btn" style="margin-top:12px; padding:12px; border-radius:14px;" onclick="saveBundle(true)">Profile Save</button>
@@ -733,7 +731,7 @@
               <span>All Reseller Edit (Packages &amp; Keys)</span>
               <button type="button" class="reject-btn" onclick="cancelAllResellerEdit()">Close</button>
             </div>
-            <div class="item-sub">Applies packages/keys to other resellers without overwriting individual selected ID wallet balances.</div>
+            <div class="item-sub">Applies packages/keys/links to other resellers without overwriting individual selected ID wallet balances.</div>
 
             <label>Product / Name</label>
             <input type="text" id="allEditProdName" placeholder="e.g. DRIP APK MOD or REZZX" />
@@ -746,6 +744,9 @@
 
             <label>Key</label>
             <input type="text" id="allEditKey" placeholder="Enter or edit key" />
+
+            <label>Link (for this Name)</label>
+            <input type="url" id="allEditLink" placeholder="Enter link for this name" />
 
             <button type="button" class="primary-btn" onclick="saveAllResellerEdit()">Save</button>
             <button type="button" class="secondary-btn" id="allEditAddNewSaveBtn" onclick="openNextAllResellerEdit()">Next</button>
@@ -801,6 +802,9 @@
             <label>Key</label>
             <input type="text" id="editProfileKey" placeholder="Enter or edit key" />
 
+            <label>Link (for this Name)</label>
+            <input type="url" id="editProfileLink" placeholder="Enter link for this name" />
+
             <div class="row-2">
               <button class="primary-btn" onclick="saveProfileLineItem(false)">Save</button>
               <button class="secondary-btn" style="margin-top:12px; padding:12px; border-radius:14px;" onclick="saveProfileLineItem(true)">Next</button>
@@ -823,16 +827,16 @@
   </main>
 
   <script>
-    const DEFAULT_AVATAR_LINK = "";
+    const TOP_PROFILE_IMAGE = "29872.jpg";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const AVATAR_LINK_KEY = "aizan_top_avatar_link_v22";
-    const SESSION_KEY = "aizan_session_v22";
-    const BUNDLES_KEY = "aizan_bundles_v22";
-    const PROFILES_KEY = "aizan_profiles_v22";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v22";
-    const TOPUPS_KEY = "aizan_topups_v22";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v22";
+    const SESSION_KEY = "aizan_session_v23";
+    const BUNDLES_KEY = "aizan_bundles_v23";
+    const PROFILES_KEY = "aizan_profiles_v23";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v23";
+    const TOPUPS_KEY = "aizan_topups_v23";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v23";
+    const NAME_LINKS_KEY = "aizan_name_links_v23";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
@@ -842,7 +846,7 @@
     let selectedProfileId = null;
     let isProfileViewOpen = false;
     let bundleCounter = 1;
-    let lastPurchaseKeys = [];
+    let lastPurchaseItems = [];
     let currentTopupPhotoData = "";
     const statusTimers = {};
 
@@ -856,38 +860,36 @@
       }
     }
 
-    function getAvatarLink() {
-      const saved = localStorage.getItem(AVATAR_LINK_KEY);
-      return (saved && saved.trim()) ? saved.trim() : DEFAULT_AVATAR_LINK;
-    }
-
-    function saveAvatarLinkFrom(inputId, msgId) {
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      const link = inp.value.trim();
-      localStorage.setItem(AVATAR_LINK_KEY, link);
-      syncAvatarInputs();
-      renderTopProfileAvatar();
-      setGreenSuccess(msgId, link ? "Successful! Photo link updated." : "Cleared photo link.", 3000);
-    }
-
-    function syncAvatarInputs() {
-      const currentLink = getAvatarLink();
-      const authInp = document.getElementById("authAvatarLinkInput");
-      const adminInp = document.getElementById("adminAvatarLinkInput");
-      if (authInp) authInp.value = currentLink;
-      if (adminInp) adminInp.value = currentLink;
-    }
-
     function renderTopProfileAvatar() {
       const avatarEl = document.getElementById("topProfileAvatar");
       if (!avatarEl) return;
-      const link = getAvatarLink();
-      if (link) {
-        avatarEl.innerHTML = `<img src="${escapeHtml(link)}" alt="Profile" onerror="this.style.display='none'; this.parentElement.textContent='A';" />`;
-      } else {
-        avatarEl.textContent = "A";
+      avatarEl.innerHTML = `<img src="${TOP_PROFILE_IMAGE}" alt="Profile" onerror="this.style.display='none'; this.parentElement.textContent='A';" />`;
+    }
+
+    function getNameLinksMap() {
+      const raw = localStorage.getItem(NAME_LINKS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    }
+
+    function setLinkForName(name, link) {
+      if (!name) return;
+      const map = getNameLinksMap();
+      const key = name.trim().toLowerCase();
+      if (link && link.trim()) {
+        map[key] = link.trim();
+      } else if (Object.prototype.hasOwnProperty.call(map, key)) {
+        delete map[key];
       }
+      localStorage.setItem(NAME_LINKS_KEY, JSON.stringify(map));
+    }
+
+    function getLinkForName(name, fallbackLink) {
+      if (name) {
+        const map = getNameLinksMap();
+        const found = map[name.trim().toLowerCase()];
+        if (found) return found;
+      }
+      return (fallbackLink && fallbackLink.trim()) ? fallbackLink.trim() : "";
     }
 
     function getUser(u) {
@@ -922,7 +924,7 @@
       if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
       if (!localStorage.getItem(TOPUPS_KEY)) localStorage.setItem(TOPUPS_KEY, "[]");
       if (!localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY)) localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, "[]");
-      syncAvatarInputs();
+      if (!localStorage.getItem(NAME_LINKS_KEY)) localStorage.setItem(NAME_LINKS_KEY, "{}");
       renderTopProfileAvatar();
     }
 
@@ -999,9 +1001,10 @@
         const dayVal = it.day || "";
         const priceVal = Math.max(0, Number(it.price || 0));
         const keyVal = it.key || "";
+        const linkVal = getLinkForName(finalName, it.link || "");
         const entryId = it.id;
 
-        if (!it.name && !it.day && !it.key && priceVal <= 0) return;
+        if (!it.name && !it.day && !it.key && !linkVal && priceVal <= 0) return;
 
         const existingIdx = bundles.findIndex(
           (b) => (b.user || "").toLowerCase() === username.toLowerCase() && b.globalEntryId === entryId
@@ -1010,6 +1013,7 @@
           bundles[existingIdx].name = finalName;
           bundles[existingIdx].day = dayVal;
           bundles[existingIdx].price = priceVal;
+          bundles[existingIdx].link = linkVal;
           if (!bundles[existingIdx].claimed && keyVal) {
             bundles[existingIdx].key = keyVal;
           }
@@ -1022,6 +1026,7 @@
             day: dayVal,
             price: priceVal,
             key: keyVal,
+            link: linkVal,
             claimed: false
           });
         }
@@ -1103,7 +1108,7 @@
       pendingViewProfile = "";
       selectedProfileId = null;
       isProfileViewOpen = false;
-      lastPurchaseKeys = [];
+      lastPurchaseItems = [];
       render();
     }
 
@@ -1121,6 +1126,7 @@
       document.getElementById("bundleDay").value = "";
       document.getElementById("bundlePrice").value = "";
       document.getElementById("bundleKey").value = "";
+      document.getElementById("bundleLink").value = "";
     }
 
     function resetAllResellerEditState() {
@@ -1171,15 +1177,19 @@
       if (!listEl) return;
       const items = getGlobalItems();
       listEl.innerHTML = items.length
-        ? items.map((it, idx) => `
-            <div class="item-card">
-              <div class="item-top">
-                <span>#${idx + 1} ${escapeHtml(it.name || "Default")} — Day: ${escapeHtml(it.day || "-")} — Rs ${Number(it.price || 0)}</span>
-                <button type="button" class="reject-btn" onclick="deleteGlobalItem('${it.id}')">Delete</button>
+        ? items.map((it, idx) => {
+            const lk = getLinkForName(it.name, it.link || "");
+            return `
+              <div class="item-card">
+                <div class="item-top">
+                  <span>#${idx + 1} ${escapeHtml(it.name || "Default")} — Day: ${escapeHtml(it.day || "-")} — Rs ${Number(it.price || 0)}</span>
+                  <button type="button" class="reject-btn" onclick="deleteGlobalItem('${it.id}')">Delete</button>
+                </div>
+                <div class="item-sub">Key: ${escapeHtml(it.key || "-")}</div>
+                ${lk ? `<div class="item-sub">Link: ${escapeHtml(lk)}</div>` : ""}
               </div>
-              <div class="item-sub">Key: ${escapeHtml(it.key || "-")}</div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="item-sub">No saved keys / items found.</div>`;
     }
 
@@ -1207,6 +1217,7 @@
       document.getElementById("allEditDay").value = "";
       document.getElementById("allEditPrice").value = "";
       document.getElementById("allEditKey").value = "";
+      document.getElementById("allEditLink").value = "";
       document.getElementById("allEditSaveErr").textContent = "";
       document.getElementById("allEditSaveMsg").textContent = "";
       renderAllResellerItemsList();
@@ -1219,6 +1230,7 @@
       document.getElementById("allEditDay").value = "";
       document.getElementById("allEditPrice").value = "";
       document.getElementById("allEditKey").value = "";
+      document.getElementById("allEditLink").value = "";
       document.getElementById("allEditSaveErr").textContent = "";
       setGreenSuccess("allEditSaveMsg", "Ready to add next item below.", 3000);
     }
@@ -1234,21 +1246,28 @@
       const dayVal = document.getElementById("allEditDay").value.trim();
       const priceVal = Math.max(0, Number(document.getElementById("allEditPrice").value || 0));
       const keyVal = document.getElementById("allEditKey").value.trim();
+      const linkVal = document.getElementById("allEditLink").value.trim();
 
       document.getElementById("allEditSaveErr").textContent = "";
 
-      if (!prodName && !dayVal && !keyVal && priceVal <= 0) {
-        document.getElementById("allEditSaveErr").textContent = "Enter Product Name, Day, Price, or Key.";
+      if (!prodName && !dayVal && !keyVal && !linkVal && priceVal <= 0) {
+        document.getElementById("allEditSaveErr").textContent = "Enter Product Name, Day, Price, Key, or Link.";
         return;
+      }
+
+      const finalName = prodName || "Default";
+      if (linkVal) {
+        setLinkForName(finalName, linkVal);
       }
 
       const entryId = activeEditingGlobalItemId || ("GLB-" + Date.now() + "-" + Math.floor(Math.random() * 1000));
       upsertGlobalItem({
         id: entryId,
-        name: prodName || "Default",
+        name: finalName,
         day: dayVal,
         price: priceVal,
-        key: keyVal
+        key: keyVal,
+        link: getLinkForName(finalName, linkVal)
       });
       activeEditingGlobalItemId = entryId;
 
@@ -1256,7 +1275,7 @@
       renderAllResellerItemsList();
       setGreenSuccess(
         "allEditSaveMsg",
-        "Successful! Saved & synced packages for " + count + " reseller(s).",
+        "Successful! Saved & synced for " + count + " reseller(s).",
         3000
       );
       renderVerifiedPanel();
@@ -1304,14 +1323,20 @@
       const day = document.getElementById("bundleDay").value.trim();
       const priceRaw = document.getElementById("bundlePrice").value.trim();
       const key = document.getElementById("bundleKey").value.trim();
+      const link = document.getElementById("bundleLink").value.trim();
 
-      if (!name && !day && priceRaw === "" && !key) {
-        document.getElementById("bundleMsg").textContent = "Enter at least Name, Day, Price, or Key.";
+      if (!name && !day && priceRaw === "" && !key && !link) {
+        document.getElementById("bundleMsg").textContent = "Enter at least Name, Day, Price, Key, or Link.";
         return;
       }
 
       const finalName = name || ("Item-" + bundleCounter);
       const price = priceRaw === "" ? 0 : Math.max(0, Number(priceRaw));
+
+      if (link) {
+        setLinkForName(finalName, link);
+      }
+      const resolvedLink = getLinkForName(finalName, link);
 
       const bundles = readArr(BUNDLES_KEY);
       bundles.push({
@@ -1321,6 +1346,7 @@
         day: day,
         price: price,
         key: key,
+        link: resolvedLink,
         claimed: false
       });
       writeArr(BUNDLES_KEY, bundles);
@@ -1333,6 +1359,7 @@
           if (day) profiles[existingProfIdx].day = day;
           if (priceRaw !== "") profiles[existingProfIdx].price = price;
           if (key) profiles[existingProfIdx].key = key;
+          if (resolvedLink) profiles[existingProfIdx].link = resolvedLink;
         } else {
           profiles.push({
             id: "PRF-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
@@ -1340,11 +1367,12 @@
             name: finalName,
             day: day,
             price: price,
-            key: key
+            key: key,
+            link: resolvedLink
           });
         }
         writeArr(PROFILES_KEY, profiles);
-        setGreenSuccess("bundleMsg", "Successful! Profile saved: " + finalName, 3000);
+        setGreenSuccess("bundleMsg", "Successful! Profile & link saved: " + finalName, 3000);
       } else {
         setGreenSuccess("bundleMsg", "Successful! Saved to ID: " + verifiedUser, 3000);
       }
@@ -1393,6 +1421,7 @@
       if (!prof) return;
       document.getElementById("activeProfileTitle").textContent = prof.name;
       document.getElementById("editProfileName").value = prof.name || "";
+      document.getElementById("editProfileLink").value = getLinkForName(prof.name, prof.link || "");
 
       const entries = getProfileEntries(prof.name);
       const daySel = document.getElementById("profileDaySelect");
@@ -1441,15 +1470,19 @@
       if (!listEl) return;
       const entries = getProfileEntries(profName);
       listEl.innerHTML = entries.length
-        ? entries.map((e, idx) => `
-            <div class="item-card">
-              <div class="item-top">
-                <span>#${idx + 1} ${escapeHtml(e.name)} — ${escapeHtml(e.day || "-")} — Rs ${Number(e.price || 0)}</span>
-                <button type="button" class="reject-btn" onclick="deleteProfileLineEntry('${e.id}')">Delete</button>
+        ? entries.map((e, idx) => {
+            const lk = getLinkForName(e.name, e.link || "");
+            return `
+              <div class="item-card">
+                <div class="item-top">
+                  <span>#${idx + 1} ${escapeHtml(e.name)} — ${escapeHtml(e.day || "-")} — Rs ${Number(e.price || 0)}</span>
+                  <button type="button" class="reject-btn" onclick="deleteProfileLineEntry('${e.id}')">Delete</button>
+                </div>
+                <div class="item-sub">Key: ${escapeHtml(e.key || "-")}</div>
+                ${lk ? `<div class="item-sub">Link: ${escapeHtml(lk)}</div>` : ""}
               </div>
-              <div class="item-sub">Key: ${escapeHtml(e.key || "-")}</div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="item-sub">No days/prices added yet.</div>`;
     }
 
@@ -1508,27 +1541,36 @@
       const dayVal = document.getElementById("editProfileDay").value.trim();
       const priceVal = Math.max(0, Number(document.getElementById("editProfilePrice").value || 0));
       const keyVal = document.getElementById("editProfileKey").value.trim();
+      const linkVal = document.getElementById("editProfileLink").value.trim();
+
+      if (linkVal) {
+        setLinkForName(newName, linkVal);
+      }
+      const resolvedLink = getLinkForName(newName, linkVal);
 
       prof.name = newName;
       if (dayVal) prof.day = dayVal;
       prof.price = priceVal;
       if (keyVal) prof.key = keyVal;
+      if (resolvedLink) prof.link = resolvedLink;
       writeArr(PROFILES_KEY, profiles);
 
       const bundles = readArr(BUNDLES_KEY);
       bundles.forEach((b) => {
         if (b.user === verifiedUser && b.name.toLowerCase() === oldName.toLowerCase()) {
           b.name = newName;
+          if (resolvedLink) b.link = resolvedLink;
         }
       });
 
-      if (dayVal || keyVal || priceVal > 0) {
+      if (dayVal || keyVal || priceVal > 0 || resolvedLink) {
         const existingIdx = bundles.findIndex(
           (b) => b.user === verifiedUser && b.name.toLowerCase() === newName.toLowerCase() && (b.day || "").toLowerCase() === dayVal.toLowerCase() && !b.claimed
         );
         if (existingIdx >= 0) {
           bundles[existingIdx].day = dayVal;
           bundles[existingIdx].price = priceVal;
+          bundles[existingIdx].link = resolvedLink;
           if (keyVal) bundles[existingIdx].key = keyVal;
         } else {
           bundles.push({
@@ -1538,6 +1580,7 @@
             day: dayVal,
             price: priceVal,
             key: keyVal,
+            link: resolvedLink,
             claimed: false
           });
         }
@@ -1553,7 +1596,7 @@
         document.getElementById("editProfileKey").value = "";
         setGreenSuccess("profileActionMsg", "Saved! Ready for next day & price below.", 3000);
       } else {
-        setGreenSuccess("profileActionMsg", "Successful! Saved " + dayVal + " (Rs " + priceVal + ") for " + newName + ".", 3000);
+        setGreenSuccess("profileActionMsg", "Successful! Saved for " + newName + ".", 3000);
       }
     }
 
@@ -1691,15 +1734,21 @@
       saveUser(uData);
 
       const delivered = readArr(DELIVERED_KEYS_KEY);
-      const newlyDelivered = taken.map((t) => ({
-        key: t.key,
-        user: uData.user,
-        name: t.name || selectedName,
-        day: t.day || (selectedDay === "__DEFAULT__" ? "Default" : selectedDay)
-      }));
+      const newlyDelivered = taken.map((t) => {
+        const itemName = t.name || selectedName;
+        const itemDay = t.day || (selectedDay === "__DEFAULT__" ? "Default" : selectedDay);
+        const itemLink = getLinkForName(itemName, t.link || "");
+        return {
+          key: t.key,
+          user: uData.user,
+          name: itemName,
+          day: itemDay,
+          link: itemLink
+        };
+      });
       writeArr(DELIVERED_KEYS_KEY, newlyDelivered.concat(delivered));
 
-      lastPurchaseKeys = newlyDelivered.map((d) => d.key);
+      lastPurchaseItems = newlyDelivered;
       render();
       setGreenSuccess("rGenMsg", "Successful! " + newlyDelivered.length + " key(s) generated. Balance: Rs " + uData.wallet + ".", 3000);
     }
@@ -1811,20 +1860,48 @@
     }
 
     function copyAllPurchaseKeys(btn) {
-      if (!lastPurchaseKeys.length) return;
-      writeToClipboard(lastPurchaseKeys.join("\n"));
+      if (!lastPurchaseItems.length) return;
+      const lines = lastPurchaseItems.map((it) =>
+        it.link ? `${it.key}\nLink: ${it.link}` : it.key
+      );
+      writeToClipboard(lines.join("\n\n"));
       flashCopiedButton(btn);
     }
 
     function copyAllMyKeys(btn) {
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) return;
-      const keys = readArr(DELIVERED_KEYS_KEY)
+      const rows = readArr(DELIVERED_KEYS_KEY)
         .filter((d) => (d.user || "").toLowerCase() === sess.user.toLowerCase())
-        .map((d) => d.key);
-      if (!keys.length) return;
-      writeToClipboard(keys.join("\n"));
+        .map((d) => {
+          const lk = getLinkForName(d.name, d.link || "");
+          return lk ? `${d.key}\nLink: ${lk}` : d.key;
+        });
+      if (!rows.length) return;
+      writeToClipboard(rows.join("\n\n"));
       flashCopiedButton(btn);
+    }
+
+    function renderKeyCardHtml(k) {
+      const lk = getLinkForName(k.name, k.link || "");
+      return `
+        <div class="item-card">
+          <div class="item-top">
+            <span>Key: ${escapeHtml(k.key)}</span>
+            <button class="small-btn" onclick="copyText('${escapeHtml(k.key)}', this)">Copy</button>
+          </div>
+          <div class="item-sub">${escapeHtml(k.name)} · ${escapeHtml(k.day)}</div>
+          ${lk ? `
+            <div class="key-link-box">
+              <span>Link: ${escapeHtml(lk)}</span>
+              <span style="display:flex; gap:6px;">
+                <a class="small-btn" href="${escapeHtml(lk)}" target="_blank" rel="noopener noreferrer">Open</a>
+                <button class="small-btn" onclick="copyText('${escapeHtml(lk)}', this)">Copy Link</button>
+              </span>
+            </div>
+          ` : ""}
+        </div>
+      `;
     }
 
     function escapeHtml(str) {
@@ -1832,7 +1909,6 @@
     }
 
     function render() {
-      syncAvatarInputs();
       renderTopProfileAvatar();
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) {
@@ -1866,27 +1942,12 @@
         );
         document.getElementById("resellerKeyCount").textContent = String(myDelivered.length);
         document.getElementById("rAllKeysList").innerHTML = myDelivered.length
-          ? myDelivered.map((k) => `
-              <div class="item-card">
-                <div class="item-top">
-                  <span>Key: ${escapeHtml(k.key)}</span>
-                  <button class="small-btn" onclick="copyText('${escapeHtml(k.key)}', this)">Copy</button>
-                </div>
-                <div class="item-sub">${escapeHtml(k.name)} · ${escapeHtml(k.day)}</div>
-              </div>
-            `).join("")
+          ? myDelivered.map((k) => renderKeyCardHtml(k)).join("")
           : `<div class="item-sub">No keys received yet.</div>`;
 
-        if (lastPurchaseKeys.length) {
+        if (lastPurchaseItems.length) {
           document.getElementById("purchaseKeysBox").style.display = "block";
-          document.getElementById("purchaseKeysList").innerHTML = lastPurchaseKeys.map((k) => `
-            <div class="item-card">
-              <div class="item-top">
-                <span>Key: ${escapeHtml(k)}</span>
-                <button class="small-btn" onclick="copyText('${escapeHtml(k)}', this)">Copy</button>
-              </div>
-            </div>
-          `).join("");
+          document.getElementById("purchaseKeysList").innerHTML = lastPurchaseItems.map((k) => renderKeyCardHtml(k)).join("");
         }
 
         const myTopups = readArr(TOPUPS_KEY).filter(
