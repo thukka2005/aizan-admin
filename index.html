@@ -349,7 +349,7 @@
       <div class="status" id="authMsg"></div>
     </div>
 
-    <!-- Reseller Panel (No Edit Controls) -->
+    <!-- Reseller Panel -->
     <div id="resellerArea" style="display:none;">
       <div class="card">
         <h2 class="section-title">Seller Panel — <span id="resellerNameLabel">User</span></h2>
@@ -463,13 +463,13 @@
             <span>Wallet: Rs <span id="vIdWallet">0</span></span>
           </div>
 
-          <label>Money Add (Rs)</label>
+          <label>Money Add (Rs) — Selected ID Only</label>
           <div class="inline-add">
             <input type="number" id="addMoneyInput" placeholder="e.g. 900" min="1" />
             <button class="approve-btn" onclick="addMoneyToVerifiedId()">Add Money</button>
           </div>
 
-          <label>Money Delete (Rs)</label>
+          <label>Money Delete (Rs) — Selected ID Only</label>
           <div class="inline-add">
             <input type="number" id="deleteMoneyInput" placeholder="e.g. 60" min="1" />
             <button class="reject-btn" onclick="deleteMoneyFromVerifiedId()">Confirm</button>
@@ -511,13 +511,10 @@
           <!-- Direct All Reseller Edit Editor -->
           <div class="sub-box" id="allResellerEditorBox" style="display:none;">
             <div class="item-top">
-              <span>All Reseller Edit (All Resellers Except You)</span>
+              <span>All Reseller Edit (Packages &amp; Keys)</span>
               <button type="button" class="reject-btn" onclick="cancelAllResellerEdit()">Close</button>
             </div>
-            <div class="item-sub">Applies to all resellers except <strong id="allEditExcludedSelf"></strong> (existing &amp; new logins).</div>
-
-            <label>Set Wallet Balance for All Other Resellers (Rs)</label>
-            <input type="number" id="allEditWallet" min="0" />
+            <div class="item-sub">Applies packages/keys to other resellers without overwriting individual selected ID wallet balances.</div>
 
             <label>Product / Name</label>
             <input type="text" id="allEditProdName" placeholder="e.g. DRIP APK MOD or REZZX" />
@@ -560,7 +557,7 @@
             <div class="err-status" id="viewAuthErr"></div>
           </div>
 
-          <!-- Unlocked Profile Editor: Name, Day, Price, Key + Save + Next + Line List -->
+          <!-- Unlocked Profile Editor -->
           <div class="sub-box" id="selectedProfileBox" style="display:none;">
             <div class="item-top">
               <span>Profile: <span id="activeProfileTitle"></span></span>
@@ -610,13 +607,12 @@
     const TOP_PROFILE_IMAGE = "";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const SESSION_KEY = "aizan_session_v19";
-    const BUNDLES_KEY = "aizan_bundles_v19";
-    const PROFILES_KEY = "aizan_profiles_v19";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v19";
-    const TOPUPS_KEY = "aizan_topups_v19";
-    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v19";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v19";
+    const SESSION_KEY = "aizan_session_v20";
+    const BUNDLES_KEY = "aizan_bundles_v20";
+    const PROFILES_KEY = "aizan_profiles_v20";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v20";
+    const TOPUPS_KEY = "aizan_topups_v20";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v20";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
@@ -634,13 +630,9 @@
       const el = document.getElementById(elId);
       if (!el) return;
       el.textContent = msg;
-      if (statusTimers[elId]) {
-        clearTimeout(statusTimers[elId]);
-      }
+      if (statusTimers[elId]) clearTimeout(statusTimers[elId]);
       if (durationMs > 0) {
-        statusTimers[elId] = setTimeout(() => {
-          el.textContent = "";
-        }, durationMs);
+        statusTimers[elId] = setTimeout(() => { el.textContent = ""; }, durationMs);
       }
     }
 
@@ -654,57 +646,27 @@
       }
     }
 
-    function migrateLegacyGlobalItems() {
-      const existing = readArr(GLOBAL_RESELLER_ITEMS_KEY);
-      const merged = [...existing];
-      const seenSignatures = new Set(
-        merged.map((it) => `${(it.name || "").trim().toLowerCase()}|${(it.day || "").trim().toLowerCase()}|${Number(it.price || 0)}|${(it.key || "").trim()}`)
-      );
-
-      const addUnique = (name, day, price, key, preferredId) => {
-        const cleanName = (name || "").trim();
-        const cleanDay = (day || "").trim();
-        const cleanPrice = Math.max(0, Number(price || 0));
-        const cleanKey = (key || "").trim();
-        if (!cleanName && !cleanDay && !cleanKey && cleanPrice <= 0) return;
-        const sig = `${cleanName.toLowerCase()}|${cleanDay.toLowerCase()}|${cleanPrice}|${cleanKey}`;
-        if (seenSignatures.has(sig)) return;
-        seenSignatures.add(sig);
-        merged.push({
-          id: preferredId || ("GLB-MIG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7)),
-          name: cleanName || "Default",
-          day: cleanDay,
-          price: cleanPrice,
-          key: cleanKey
-        });
-      };
+    function getUser(u) {
+      if (!u) return null;
+      const exactRaw = localStorage.getItem("aizan_user_" + u);
+      if (exactRaw) return JSON.parse(exactRaw);
 
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (!k) continue;
-        if (k.startsWith("aizan_all_resellers_items_") && k !== GLOBAL_RESELLER_ITEMS_KEY) {
-          try {
-            const arr = JSON.parse(localStorage.getItem(k) || "[]");
-            if (Array.isArray(arr)) {
-              arr.forEach((it) => addUnique(it.name, it.day, it.price, it.key, it.id));
-            }
-          } catch (e) {}
-        }
-        if (k.startsWith("aizan_bundles_")) {
-          try {
-            const arr = JSON.parse(localStorage.getItem(k) || "[]");
-            if (Array.isArray(arr)) {
-              arr.forEach((b) => {
-                if (!isExcludedSelf(b.user)) {
-                  addUnique(b.name, b.day, b.price, b.key, b.globalEntryId || b.id);
-                }
-              });
-            }
-          } catch (e) {}
+        if (k && k.startsWith("aizan_user_")) {
+          const uname = k.slice("aizan_user_".length);
+          if (uname.toLowerCase() === u.toLowerCase()) {
+            return JSON.parse(localStorage.getItem(k));
+          }
         }
       }
+      return null;
+    }
 
-      saveGlobalItems(merged);
+    function saveUser(obj) {
+      if (!obj || !obj.user) return;
+      obj.wallet = Math.max(0, Number(obj.wallet || 0));
+      localStorage.setItem("aizan_user_" + obj.user, JSON.stringify(obj));
     }
 
     function initDefaults() {
@@ -716,18 +678,9 @@
       if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
       if (!localStorage.getItem(TOPUPS_KEY)) localStorage.setItem(TOPUPS_KEY, "[]");
       if (!localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY)) localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, "[]");
-      migrateLegacyGlobalItems();
       renderTopProfileAvatar();
     }
 
-    function getUser(u) {
-      if (!u) return null;
-      const raw = localStorage.getItem("aizan_user_" + u);
-      return raw ? JSON.parse(raw) : null;
-    }
-    function saveUser(obj) {
-      localStorage.setItem("aizan_user_" + obj.user, JSON.stringify(obj));
-    }
     function getAllResellerUsernames() {
       const names = new Set([DEFAULT_RESELLER.user]);
       for (let i = 0; i < localStorage.length; i++) {
@@ -739,115 +692,62 @@
       }
       return [...names];
     }
+
     function isExcludedSelf(username) {
       if (!username) return false;
-      if (username === DEFAULT_RESELLER.user) return true;
-      if (verifiedUser && username === verifiedUser) return true;
+      const lower = username.toLowerCase();
+      if (lower === DEFAULT_RESELLER.user.toLowerCase()) return true;
+      if (verifiedUser && lower === verifiedUser.toLowerCase()) return true;
       return false;
     }
-    function getGlobalTemplate() {
-      const raw = localStorage.getItem(GLOBAL_RESELLER_TEMPLATE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    }
-    function saveGlobalTemplate(tpl) {
-      localStorage.setItem(GLOBAL_RESELLER_TEMPLATE_KEY, JSON.stringify(tpl));
-    }
+
     function getGlobalItems() {
-      migrateLegacyGlobalItems();
       const raw = localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY);
       return raw ? JSON.parse(raw) : [];
     }
+
     function saveGlobalItems(items) {
       localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, JSON.stringify(items));
     }
+
     function upsertGlobalItem(item) {
       const items = getGlobalItems();
       const idx = items.findIndex((x) => x.id === item.id);
-      if (idx >= 0) {
-        items[idx] = item;
-      } else {
-        items.push(item);
-      }
+      if (idx >= 0) items[idx] = item;
+      else items.push(item);
       saveGlobalItems(items);
     }
+
     function deleteGlobalItem(entryId) {
-      const allItems = getGlobalItems();
-      const targetItem = allItems.find((x) => x.id === entryId);
-      const items = allItems.filter((x) => x.id !== entryId);
+      const items = getGlobalItems().filter((x) => x.id !== entryId);
       saveGlobalItems(items);
-
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("aizan_all_resellers_items_") && k !== GLOBAL_RESELLER_ITEMS_KEY) {
-          try {
-            const legacyArr = JSON.parse(localStorage.getItem(k) || "[]");
-            const filteredLegacy = legacyArr.filter((x) => {
-              if (x.id === entryId) return false;
-              if (targetItem && (x.name || "") === (targetItem.name || "") && (x.day || "") === (targetItem.day || "") && (x.key || "") === (targetItem.key || "")) {
-                return false;
-              }
-              return true;
-            });
-            localStorage.setItem(k, JSON.stringify(filteredLegacy));
-          } catch (e) {}
-        }
-      }
-
-      if (activeEditingGlobalItemId === entryId) {
-        activeEditingGlobalItemId = null;
-      }
+      if (activeEditingGlobalItemId === entryId) activeEditingGlobalItemId = null;
 
       const targetUsers = getAllResellerUsernames().filter((u) => !isExcludedSelf(u));
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("aizan_bundles_")) {
-          try {
-            const bArr = JSON.parse(localStorage.getItem(k) || "[]");
-            const nextBArr = bArr.filter((b) => {
-              if (!targetUsers.includes(b.user)) return true;
-              if (b.globalEntryId === entryId || b.id === entryId) return false;
-              if (
-                targetItem &&
-                (b.name || "") === (targetItem.name || "") &&
-                (b.day || "") === (targetItem.day || "") &&
-                (b.key || "") === (targetItem.key || "")
-              ) {
-                return false;
-              }
-              return true;
-            });
-            localStorage.setItem(k, JSON.stringify(nextBArr));
-          } catch (e) {}
-        }
-      }
+      const nextBundles = readArr(BUNDLES_KEY).filter(
+        (b) => !(targetUsers.some((u) => u.toLowerCase() === (b.user || "").toLowerCase()) && b.globalEntryId === entryId)
+      );
+      writeArr(BUNDLES_KEY, nextBundles);
 
-      syncAllOtherResellers();
+      syncAllOtherResellersPackages();
       renderAllResellerItemsList();
-      setGreenSuccess("allEditSaveMsg", "Successful! Deleted for all other resellers.", 3000);
+      setGreenSuccess("allEditSaveMsg", "Successful! Deleted for other resellers.", 3000);
     }
-    function syncAllOtherResellers() {
+
+    function syncAllOtherResellersPackages() {
       const targetUsers = getAllResellerUsernames().filter((u) => !isExcludedSelf(u));
-      targetUsers.forEach((u) => {
-        applyGlobalTemplateToUser(u);
-      });
+      targetUsers.forEach((u) => applyGlobalPackagesToUser(u));
       return targetUsers.length;
     }
-    function applyGlobalTemplateToUser(username) {
+
+    function applyGlobalPackagesToUser(username) {
       if (!username || isExcludedSelf(username)) return;
-      const tpl = getGlobalTemplate();
       const globalItems = getGlobalItems();
-
-      const uData = getUser(username);
-      if (uData && tpl && typeof tpl.wallet === "number") {
-        uData.wallet = Math.max(0, Number(tpl.wallet || 0));
-        saveUser(uData);
-      }
-
       const activeIds = new Set(globalItems.map((it) => it.id));
-      const currentBundles = readArr(BUNDLES_KEY).filter(
-        (b) => !(b.user === username && b.globalEntryId && !activeIds.has(b.globalEntryId))
+
+      const bundles = readArr(BUNDLES_KEY).filter(
+        (b) => !((b.user || "").toLowerCase() === username.toLowerCase() && b.globalEntryId && !activeIds.has(b.globalEntryId))
       );
-      writeArr(BUNDLES_KEY, currentBundles);
 
       globalItems.forEach((it) => {
         const finalName = it.name || "Default";
@@ -858,14 +758,15 @@
 
         if (!it.name && !it.day && !it.key && priceVal <= 0) return;
 
-        const bundles = readArr(BUNDLES_KEY);
-        const existingBundleIdx = bundles.findIndex((b) => b.user === username && b.globalEntryId === entryId);
-        if (existingBundleIdx >= 0) {
-          bundles[existingBundleIdx].name = finalName;
-          bundles[existingBundleIdx].day = dayVal;
-          bundles[existingBundleIdx].price = priceVal;
-          if (!bundles[existingBundleIdx].claimed && keyVal) {
-            bundles[existingBundleIdx].key = keyVal;
+        const existingIdx = bundles.findIndex(
+          (b) => (b.user || "").toLowerCase() === username.toLowerCase() && b.globalEntryId === entryId
+        );
+        if (existingIdx >= 0) {
+          bundles[existingIdx].name = finalName;
+          bundles[existingIdx].day = dayVal;
+          bundles[existingIdx].price = priceVal;
+          if (!bundles[existingIdx].claimed && keyVal) {
+            bundles[existingIdx].key = keyVal;
           }
         } else {
           bundles.push({
@@ -879,13 +780,16 @@
             claimed: false
           });
         }
-        writeArr(BUNDLES_KEY, bundles);
       });
+
+      writeArr(BUNDLES_KEY, bundles);
     }
+
     function readArr(k) {
       const raw = localStorage.getItem(k);
       return raw ? JSON.parse(raw) : [];
     }
+
     function writeArr(k, a) {
       localStorage.setItem(k, JSON.stringify(a));
     }
@@ -912,7 +816,7 @@
         return;
       }
       saveUser({ user: u, pass: p, wallet: 0 });
-      applyGlobalTemplateToUser(u);
+      applyGlobalPackagesToUser(u);
       setGreenSuccess("authMsg", "Successful! Registered. Now login.", 3000);
     }
 
@@ -924,12 +828,12 @@
         document.getElementById("authMsg").textContent = "Invalid username or password.";
         return;
       }
-      setGreenSuccess("authMsg", "Successful! Logging in...", 3000);
+      setGreenSuccess("authMsg", "Successful! Logging in...", 1200);
       setTimeout(() => {
-        applyGlobalTemplateToUser(u);
-        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "reseller", user: u }));
+        applyGlobalPackagesToUser(data.user);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "reseller", user: data.user }));
         render();
-      }, 3000);
+      }, 1200);
     }
 
     function handleAdminLogin() {
@@ -938,11 +842,11 @@
         document.getElementById("authMsg").textContent = "Invalid Admin PIN.";
         return;
       }
-      setGreenSuccess("authMsg", "Successful! Logging in...", 3000);
+      setGreenSuccess("authMsg", "Successful! Logging in...", 1200);
       setTimeout(() => {
         localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", user: "ADMIN" }));
         render();
-      }, 3000);
+      }, 1200);
     }
 
     function handleLogout() {
@@ -1004,7 +908,7 @@
         return;
       }
 
-      verifiedUser = u;
+      verifiedUser = uData.user;
       pendingViewProfile = "";
       selectedProfileId = null;
       isProfileViewOpen = false;
@@ -1013,7 +917,7 @@
       document.getElementById("bundleNum").textContent = "1";
       clearBundleInputs();
       document.getElementById("addNewSaveBtn").style.display = "none";
-      setGreenSuccess("verifyMsg", "Successful! Verified ID: " + u, 3000);
+      setGreenSuccess("verifyMsg", "Successful! Verified ID: " + uData.user, 3000);
       renderVerifiedPanel();
     }
 
@@ -1037,9 +941,7 @@
     function toggleAllResellerDeleteList() {
       isAllResellerDeleteOpen = !isAllResellerDeleteOpen;
       document.getElementById("allResellerDeleteBox").style.display = isAllResellerDeleteOpen ? "block" : "none";
-      if (isAllResellerDeleteOpen) {
-        renderAllResellerItemsList();
-      }
+      if (isAllResellerDeleteOpen) renderAllResellerItemsList();
     }
 
     function openAllResellerEditDirect() {
@@ -1055,12 +957,7 @@
       document.getElementById("selectedProfileBox").style.display = "none";
       document.getElementById("allResellerEditorBox").style.display = "block";
       document.getElementById("allResellerDeleteBox").style.display = "block";
-      document.getElementById("allEditExcludedSelf").textContent = verifiedUser + " & " + DEFAULT_RESELLER.user;
 
-      const tpl = getGlobalTemplate();
-      document.getElementById("allEditWallet").value = tpl && typeof tpl.wallet === "number"
-        ? Number(tpl.wallet || 0)
-        : 0;
       document.getElementById("allEditProdName").value = "";
       document.getElementById("allEditDay").value = "";
       document.getElementById("allEditPrice").value = "";
@@ -1088,7 +985,6 @@
 
     function saveAllResellerEdit() {
       if (!verifiedUser) return;
-      const walletVal = Math.max(0, Number(document.getElementById("allEditWallet").value || 0));
       const prodName = document.getElementById("allEditProdName").value.trim();
       const dayVal = document.getElementById("allEditDay").value.trim();
       const priceVal = Math.max(0, Number(document.getElementById("allEditPrice").value || 0));
@@ -1096,29 +992,26 @@
 
       document.getElementById("allEditSaveErr").textContent = "";
 
-      const prevTpl = getGlobalTemplate() || {};
-      saveGlobalTemplate({
-        ...prevTpl,
-        wallet: walletVal
-      });
-
-      if (prodName || dayVal || keyVal || priceVal > 0) {
-        const entryId = activeEditingGlobalItemId || ("GLB-" + Date.now() + "-" + Math.floor(Math.random() * 1000));
-        upsertGlobalItem({
-          id: entryId,
-          name: prodName || "Default",
-          day: dayVal,
-          price: priceVal,
-          key: keyVal
-        });
-        activeEditingGlobalItemId = entryId;
+      if (!prodName && !dayVal && !keyVal && priceVal <= 0) {
+        document.getElementById("allEditSaveErr").textContent = "Enter Product Name, Day, Price, or Key.";
+        return;
       }
 
-      const count = syncAllOtherResellers();
+      const entryId = activeEditingGlobalItemId || ("GLB-" + Date.now() + "-" + Math.floor(Math.random() * 1000));
+      upsertGlobalItem({
+        id: entryId,
+        name: prodName || "Default",
+        day: dayVal,
+        price: priceVal,
+        key: keyVal
+      });
+      activeEditingGlobalItemId = entryId;
+
+      const count = syncAllOtherResellersPackages();
       renderAllResellerItemsList();
       setGreenSuccess(
         "allEditSaveMsg",
-        "Successful! Saved & updated for " + count + " reseller(s) (excluding " + verifiedUser + ").",
+        "Successful! Saved & synced packages for " + count + " reseller(s).",
         3000
       );
       renderVerifiedPanel();
@@ -1131,12 +1024,14 @@
         document.getElementById("moneyAddMsg").textContent = "Enter valid amount to add.";
         return;
       }
-      const uData = getUser(verifiedUser);
+      const targetId = verifiedUser;
+      const uData = getUser(targetId);
       if (!uData) return;
+
       uData.wallet = Number(uData.wallet || 0) + amt;
       saveUser(uData);
       document.getElementById("addMoneyInput").value = "";
-      setGreenSuccess("moneyAddMsg", "Successful! Added Rs " + amt + ". Balance: Rs " + uData.wallet, 3000);
+      setGreenSuccess("moneyAddMsg", "Successful! Added Rs " + amt + " to ID [" + uData.user + "]. Balance: Rs " + uData.wallet, 4000);
       renderVerifiedPanel();
     }
 
@@ -1147,12 +1042,14 @@
         document.getElementById("moneyAddMsg").textContent = "Enter valid amount to delete.";
         return;
       }
-      const uData = getUser(verifiedUser);
+      const targetId = verifiedUser;
+      const uData = getUser(targetId);
       if (!uData) return;
+
       uData.wallet = Math.max(0, Number(uData.wallet || 0) - amt);
       saveUser(uData);
       document.getElementById("deleteMoneyInput").value = "";
-      setGreenSuccess("moneyAddMsg", "Successful! Deducted Rs " + amt + ". Remaining Balance: Rs " + uData.wallet, 3000);
+      setGreenSuccess("moneyAddMsg", "Successful! Deducted Rs " + amt + " from ID [" + uData.user + "]. Balance: Rs " + uData.wallet, 4000);
       renderVerifiedPanel();
     }
 
@@ -1328,7 +1225,7 @@
       const inPass = document.getElementById("viewAuthPass").value.trim();
       const uData = getUser(verifiedUser);
 
-      if (!uData || inUser !== uData.user || inPass !== uData.pass) {
+      if (!uData || inUser.toLowerCase() !== uData.user.toLowerCase() || inPass !== uData.pass) {
         document.getElementById("viewAuthErr").textContent = "Invalid Username or Password.";
         return;
       }
@@ -1437,7 +1334,7 @@
       if (!uData) return;
 
       document.getElementById("verifiedIdPanel").style.display = "block";
-      document.getElementById("vIdName").textContent = verifiedUser;
+      document.getElementById("vIdName").textContent = uData.user;
       document.getElementById("vIdWallet").textContent = String(Number(uData.wallet || 0));
       document.getElementById("allResellerEditBtn").classList.toggle("active", isAllResellerEditorOpen);
 
@@ -1455,7 +1352,7 @@
     function populateResellerDropdowns() {
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) return;
-      const bundles = readArr(BUNDLES_KEY).filter((b) => b.user === sess.user);
+      const bundles = readArr(BUNDLES_KEY).filter((b) => (b.user || "").toLowerCase() === sess.user.toLowerCase());
       const names = [...new Set(bundles.map((b) => b.name).filter(Boolean))];
       const prodSel = document.getElementById("rProductSelect");
       const prevName = prodSel.value;
@@ -1473,7 +1370,9 @@
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) return;
       const selectedName = document.getElementById("rProductSelect").value;
-      const matching = readArr(BUNDLES_KEY).filter((b) => b.user === sess.user && b.name === selectedName);
+      const matching = readArr(BUNDLES_KEY).filter(
+        (b) => (b.user || "").toLowerCase() === sess.user.toLowerCase() && b.name === selectedName
+      );
       const days = [...new Set(matching.map((m) => m.day).filter(Boolean))];
       const planSel = document.getElementById("rPlanSelect");
 
@@ -1518,7 +1417,7 @@
       const allBundles = readArr(BUNDLES_KEY);
       const available = allBundles.filter(
         (b) =>
-          b.user === sess.user &&
+          (b.user || "").toLowerCase() === sess.user.toLowerCase() &&
           !b.claimed &&
           Boolean(b.key) &&
           (!selectedName || b.name === selectedName) &&
@@ -1549,7 +1448,7 @@
       const delivered = readArr(DELIVERED_KEYS_KEY);
       const newlyDelivered = taken.map((t) => ({
         key: t.key,
-        user: sess.user,
+        user: uData.user,
         name: t.name || selectedName,
         day: t.day || (selectedDay === "__DEFAULT__" ? "Default" : selectedDay)
       }));
@@ -1675,7 +1574,9 @@
     function copyAllMyKeys(btn) {
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) return;
-      const keys = readArr(DELIVERED_KEYS_KEY).filter((d) => d.user === sess.user).map((d) => d.key);
+      const keys = readArr(DELIVERED_KEYS_KEY)
+        .filter((d) => (d.user || "").toLowerCase() === sess.user.toLowerCase())
+        .map((d) => d.key);
       if (!keys.length) return;
       writeToClipboard(keys.join("\n"));
       flashCopiedButton(btn);
@@ -1701,19 +1602,21 @@
       document.getElementById("authCard").style.display = "none";
 
       if (sess.role === "reseller") {
-        applyGlobalTemplateToUser(sess.user);
+        applyGlobalPackagesToUser(sess.user);
         const uData = getUser(sess.user);
         if (!uData) return;
         document.getElementById("roleBadge").textContent = "RESELLER";
         document.getElementById("walletText").textContent = "Rs " + Number(uData.wallet || 0);
-        document.getElementById("resellerNameLabel").textContent = sess.user;
+        document.getElementById("resellerNameLabel").textContent = uData.user;
         document.getElementById("resellerWallet").textContent = "Rs " + Number(uData.wallet || 0);
         document.getElementById("resellerArea").style.display = "block";
         document.getElementById("adminArea").style.display = "none";
 
         populateResellerDropdowns();
 
-        const myDelivered = readArr(DELIVERED_KEYS_KEY).filter((d) => d.user === sess.user);
+        const myDelivered = readArr(DELIVERED_KEYS_KEY).filter(
+          (d) => (d.user || "").toLowerCase() === sess.user.toLowerCase()
+        );
         document.getElementById("resellerKeyCount").textContent = String(myDelivered.length);
         document.getElementById("rAllKeysList").innerHTML = myDelivered.length
           ? myDelivered.map((k) => `
@@ -1739,7 +1642,9 @@
           `).join("");
         }
 
-        const myTopups = readArr(TOPUPS_KEY).filter((t) => t.user === sess.user);
+        const myTopups = readArr(TOPUPS_KEY).filter(
+          (t) => (t.user || "").toLowerCase() === sess.user.toLowerCase()
+        );
         document.getElementById("rTopupHistory").innerHTML = myTopups.length
           ? myTopups.map((t) => `
               <div class="item-card">
