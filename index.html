@@ -132,11 +132,11 @@
     }
 
     .top-profile-avatar {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.55);
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.55), rgba(236, 72, 153, 0.45));
       backdrop-filter: blur(10px);
       display: flex;
@@ -146,7 +146,14 @@
       font-size: 15px;
       color: #ffffff;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+    }
+
+    .top-profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-title { font-size: 17px; font-weight: bold; letter-spacing: 0.4px; }
@@ -808,15 +815,16 @@
   </main>
 
   <script>
-    const TOP_PROFILE_IMAGE = "";
+    // உங்கள் 29872.jpg படத்தை எல்லா இடங்களிலும் (Reseller, Any Reseller, Main Admin) காட்ட நிலையான சுயவிவரப் படம்
+    const TOP_PROFILE_IMAGE = "29872.jpg";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const SESSION_KEY = "aizan_session_v20";
-    const BUNDLES_KEY = "aizan_bundles_v20";
-    const PROFILES_KEY = "aizan_profiles_v20";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v20";
-    const TOPUPS_KEY = "aizan_topups_v20";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v20";
+    const SESSION_KEY = "aizan_session_v21";
+    const BUNDLES_KEY = "aizan_bundles_v21";
+    const PROFILES_KEY = "aizan_profiles_v21";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v21";
+    const TOPUPS_KEY = "aizan_topups_v21";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v21";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
@@ -843,11 +851,7 @@
     function renderTopProfileAvatar() {
       const avatarEl = document.getElementById("topProfileAvatar");
       if (!avatarEl) return;
-      if (TOP_PROFILE_IMAGE) {
-        avatarEl.innerHTML = `<img src="${TOP_PROFILE_IMAGE}" alt="Profile" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;" />`;
-      } else {
-        avatarEl.textContent = "A";
-      }
+      avatarEl.innerHTML = `<img src="${TOP_PROFILE_IMAGE}" alt="Aizan Admin Profile" onerror="this.style.display='none'; this.parentElement.textContent='A';" />`;
     }
 
     function getUser(u) {
@@ -1791,6 +1795,7 @@
     }
 
     function render() {
+      renderTopProfileAvatar();
       const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!sess) {
         document.getElementById("roleBadge").textContent = "RESELLER PANEL";
