@@ -16,12 +16,32 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
+      padding: 12px 16px;
       background: #170c2b;
       border-bottom: 1px solid #2c1852;
       position: sticky;
       top: 0;
       z-index: 10;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .top-profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #9f75ff;
+      background: #351b66;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 15px;
+      color: #ffffff;
+      flex-shrink: 0;
     }
     .brand-title { font-size: 17px; font-weight: bold; }
     .badge {
@@ -254,7 +274,13 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .status { margin-top: 10px; font-size: 13px; color: #b8ffcf; min-height: 18px; }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #2ee678;
+      font-weight: bold;
+      min-height: 18px;
+    }
     .err-status { margin-top: 10px; font-size: 13px; color: #ff9eb5; min-height: 18px; }
     .list-box { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
     .item-card {
@@ -275,9 +301,12 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <div class="brand-title">AIZAN ADMIN</div>
-      <span class="badge" id="roleBadge">RESELLER PANEL</span>
+    <div class="brand-left">
+      <div id="topProfileAvatar" class="top-profile-avatar">A</div>
+      <div>
+        <div class="brand-title">AIZAN ADMIN</div>
+        <span class="badge" id="roleBadge">RESELLER PANEL</span>
+      </div>
     </div>
     <div class="top-right">
       <div class="wallet-pill" id="walletText">Rs 0</div>
@@ -502,6 +531,7 @@
             <input type="text" id="allEditKey" placeholder="Enter or edit key" />
 
             <button type="button" class="primary-btn" onclick="saveAllResellerEdit()">Save</button>
+            <button type="button" class="secondary-btn" id="allEditAddNewSaveBtn" style="display:none;" onclick="openNextAllResellerEdit()">+ Add New Save</button>
             <div class="err-status" id="allEditSaveErr"></div>
             <div class="status" id="allEditSaveMsg"></div>
           </div>
@@ -573,6 +603,7 @@
   </main>
 
   <script>
+    const TOP_PROFILE_IMAGE = "";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
     const SESSION_KEY = "aizan_session_v15";
@@ -581,6 +612,7 @@
     const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v15";
     const TOPUPS_KEY = "aizan_topups_v15";
     const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v15";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v15";
 
     let verifiedUser = null;
     let isAllResellerEditorOpen = false;
@@ -590,6 +622,31 @@
     let bundleCounter = 1;
     let lastPurchaseKeys = [];
     let currentTopupPhotoData = "";
+    const statusTimers = {};
+
+    function setGreenSuccess(elId, msg, durationMs = 3000) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = msg;
+      if (statusTimers[elId]) {
+        clearTimeout(statusTimers[elId]);
+      }
+      if (durationMs > 0) {
+        statusTimers[elId] = setTimeout(() => {
+          el.textContent = "";
+        }, durationMs);
+      }
+    }
+
+    function renderTopProfileAvatar() {
+      const avatarEl = document.getElementById("topProfileAvatar");
+      if (!avatarEl) return;
+      if (TOP_PROFILE_IMAGE) {
+        avatarEl.innerHTML = `<img src="${TOP_PROFILE_IMAGE}" alt="Profile" style="width:100%; height:100%; border-radius:50%; object-fit:cover; display:block;" />`;
+      } else {
+        avatarEl.textContent = "A";
+      }
+    }
 
     function initDefaults() {
       if (!getUser(DEFAULT_RESELLER.user)) {
@@ -599,6 +656,8 @@
       if (!localStorage.getItem(PROFILES_KEY)) localStorage.setItem(PROFILES_KEY, "[]");
       if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
       if (!localStorage.getItem(TOPUPS_KEY)) localStorage.setItem(TOPUPS_KEY, "[]");
+      if (!localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY)) localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, "[]");
+      renderTopProfileAvatar();
     }
 
     function getUser(u) {
@@ -633,35 +692,63 @@
     function saveGlobalTemplate(tpl) {
       localStorage.setItem(GLOBAL_RESELLER_TEMPLATE_KEY, JSON.stringify(tpl));
     }
+    function getGlobalItems() {
+      const raw = localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+    function saveGlobalItems(items) {
+      localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, JSON.stringify(items));
+    }
+    function upsertGlobalItem(item) {
+      const items = getGlobalItems();
+      const idx = items.findIndex((x) => x.id === item.id);
+      if (idx >= 0) {
+        items[idx] = item;
+      } else {
+        items.push(item);
+      }
+      saveGlobalItems(items);
+    }
     function applyGlobalTemplateToUser(username) {
       if (!username || isExcludedSelf(username)) return;
       const tpl = getGlobalTemplate();
-      if (!tpl) return;
+      const globalItems = getGlobalItems();
+      if (!tpl && !globalItems.length) return;
 
       const uData = getUser(username);
-      if (uData) {
-        if (typeof tpl.wallet === "number") {
-          uData.wallet = Math.max(0, Number(tpl.wallet || 0));
-        }
+      if (uData && tpl && typeof tpl.wallet === "number") {
+        uData.wallet = Math.max(0, Number(tpl.wallet || 0));
         saveUser(uData);
       }
 
-      const finalName = tpl.name || "Default";
-      const dayVal = tpl.day || "";
-      const priceVal = Math.max(0, Number(tpl.price || 0));
-      const keyVal = tpl.key || "";
+      const itemsToApply = globalItems.length ? globalItems : (tpl ? [{
+        id: "GLOBAL-DEFAULT",
+        name: tpl.name || "Default",
+        day: tpl.day || "",
+        price: Math.max(0, Number(tpl.price || 0)),
+        key: tpl.key || ""
+      }] : []);
 
-      if (tpl.name || tpl.day || tpl.key || priceVal > 0) {
+      itemsToApply.forEach((it) => {
+        const finalName = it.name || "Default";
+        const dayVal = it.day || "";
+        const priceVal = Math.max(0, Number(it.price || 0));
+        const keyVal = it.key || "";
+        const entryId = it.id || "GLOBAL-DEFAULT";
+
+        if (!it.name && !it.day && !it.key && priceVal <= 0) return;
+
         const bundles = readArr(BUNDLES_KEY);
-        const unclaimedIdx = bundles.findIndex((b) => b.user === username && !b.claimed);
-        if (unclaimedIdx >= 0) {
-          bundles[unclaimedIdx].name = finalName;
-          bundles[unclaimedIdx].day = dayVal;
-          bundles[unclaimedIdx].price = priceVal;
-          if (keyVal) bundles[unclaimedIdx].key = keyVal;
+        const existingBundleIdx = bundles.findIndex((b) => b.user === username && b.globalEntryId === entryId && !b.claimed);
+        if (existingBundleIdx >= 0) {
+          bundles[existingBundleIdx].name = finalName;
+          bundles[existingBundleIdx].day = dayVal;
+          bundles[existingBundleIdx].price = priceVal;
+          if (keyVal) bundles[existingBundleIdx].key = keyVal;
         } else {
           bundles.push({
-            id: "BND-" + username + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            id: "BND-" + username + "-" + entryId + "-" + Math.floor(Math.random() * 1000),
+            globalEntryId: entryId,
             user: username,
             name: finalName,
             day: dayVal,
@@ -672,7 +759,7 @@
         }
         writeArr(BUNDLES_KEY, bundles);
 
-        if (tpl.name) {
+        if (it.name) {
           const profiles = readArr(PROFILES_KEY);
           const profIdx = profiles.findIndex((p) => p.user === username && p.name === finalName);
           if (profIdx >= 0) {
@@ -691,7 +778,7 @@
           }
           writeArr(PROFILES_KEY, profiles);
         }
-      }
+      });
     }
     function readArr(k) {
       const raw = localStorage.getItem(k);
@@ -724,7 +811,7 @@
       }
       saveUser({ user: u, pass: p, wallet: 0 });
       applyGlobalTemplateToUser(u);
-      document.getElementById("authMsg").textContent = "Registered! Now login.";
+      setGreenSuccess("authMsg", "Successful! Registered. Now login.", 3000);
     }
 
     function handleResellerLogin() {
@@ -735,9 +822,12 @@
         document.getElementById("authMsg").textContent = "Invalid username or password.";
         return;
       }
-      applyGlobalTemplateToUser(u);
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "reseller", user: u }));
-      render();
+      setGreenSuccess("authMsg", "Successful! Logging in...", 3000);
+      setTimeout(() => {
+        applyGlobalTemplateToUser(u);
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "reseller", user: u }));
+        render();
+      }, 3000);
     }
 
     function handleAdminLogin() {
@@ -746,8 +836,11 @@
         document.getElementById("authMsg").textContent = "Invalid Admin PIN.";
         return;
       }
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", user: "ADMIN" }));
-      render();
+      setGreenSuccess("authMsg", "Successful! Logging in...", 3000);
+      setTimeout(() => {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", user: "ADMIN" }));
+        render();
+      }, 3000);
     }
 
     function handleLogout() {
@@ -780,6 +873,7 @@
     function resetAllResellerEditState() {
       isAllResellerEditorOpen = false;
       document.getElementById("allResellerEditorBox").style.display = "none";
+      document.getElementById("allEditAddNewSaveBtn").style.display = "none";
       document.getElementById("allEditSaveErr").textContent = "";
       document.getElementById("allEditSaveMsg").textContent = "";
     }
@@ -813,7 +907,7 @@
       document.getElementById("bundleNum").textContent = "1";
       clearBundleInputs();
       document.getElementById("addNewSaveBtn").style.display = "none";
-      document.getElementById("verifyMsg").textContent = "Verified ID: " + u;
+      setGreenSuccess("verifyMsg", "Successful! Verified ID: " + u, 3000);
       renderVerifiedPanel();
     }
 
@@ -856,9 +950,20 @@
         || (latestBundle && latestBundle.key)
         || (latestProfile && latestProfile.key)
         || "";
+      document.getElementById("allEditAddNewSaveBtn").style.display = "none";
       document.getElementById("allEditSaveErr").textContent = "";
       document.getElementById("allEditSaveMsg").textContent = "";
       renderVerifiedPanel();
+    }
+
+    function openNextAllResellerEdit() {
+      document.getElementById("allEditProdName").value = "";
+      document.getElementById("allEditDay").value = "";
+      document.getElementById("allEditPrice").value = "";
+      document.getElementById("allEditKey").value = "";
+      document.getElementById("allEditAddNewSaveBtn").style.display = "none";
+      document.getElementById("allEditSaveErr").textContent = "";
+      setGreenSuccess("allEditSaveMsg", "Ready to add another item/key for all other resellers.", 3000);
     }
 
     function cancelAllResellerEdit() {
@@ -875,7 +980,6 @@
       const keyVal = document.getElementById("allEditKey").value.trim();
 
       document.getElementById("allEditSaveErr").textContent = "";
-      document.getElementById("allEditSaveMsg").textContent = "";
 
       saveGlobalTemplate({
         wallet: walletVal,
@@ -885,13 +989,27 @@
         key: keyVal
       });
 
+      if (prodName || dayVal || keyVal || priceVal > 0) {
+        upsertGlobalItem({
+          id: "GLB-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          name: prodName || "Default",
+          day: dayVal,
+          price: priceVal,
+          key: keyVal
+        });
+      }
+
       const targetUsers = getAllResellerUsernames().filter((u) => !isExcludedSelf(u));
       targetUsers.forEach((u) => {
         applyGlobalTemplateToUser(u);
       });
 
-      document.getElementById("allEditSaveMsg").textContent =
-        "Saved! Applied to " + targetUsers.length + " reseller(s) (excluding " + verifiedUser + ").";
+      document.getElementById("allEditAddNewSaveBtn").style.display = "block";
+      setGreenSuccess(
+        "allEditSaveMsg",
+        "Successful! Saved & applied to " + targetUsers.length + " reseller(s) (excluding " + verifiedUser + ").",
+        3000
+      );
       renderVerifiedPanel();
     }
 
@@ -907,7 +1025,7 @@
       uData.wallet = Number(uData.wallet || 0) + amt;
       saveUser(uData);
       document.getElementById("addMoneyInput").value = "";
-      document.getElementById("moneyAddMsg").textContent = "Successful! Added Rs " + amt + ". Balance: Rs " + uData.wallet;
+      setGreenSuccess("moneyAddMsg", "Successful! Added Rs " + amt + ". Balance: Rs " + uData.wallet, 3000);
       renderVerifiedPanel();
     }
 
@@ -923,7 +1041,7 @@
       uData.wallet = Math.max(0, Number(uData.wallet || 0) - amt);
       saveUser(uData);
       document.getElementById("deleteMoneyInput").value = "";
-      document.getElementById("moneyAddMsg").textContent = "Successful! Deducted Rs " + amt + ". Remaining Balance: Rs " + uData.wallet;
+      setGreenSuccess("moneyAddMsg", "Successful! Deducted Rs " + amt + ". Remaining Balance: Rs " + uData.wallet, 3000);
       renderVerifiedPanel();
     }
 
@@ -965,9 +1083,9 @@
           key: key
         });
         writeArr(PROFILES_KEY, profiles);
-        document.getElementById("bundleMsg").textContent = "Successful! Profile saved: " + finalName;
+        setGreenSuccess("bundleMsg", "Successful! Profile saved: " + finalName, 3000);
       } else {
-        document.getElementById("bundleMsg").textContent = "Successful! Saved to ID: " + verifiedUser;
+        setGreenSuccess("bundleMsg", "Successful! Saved to ID: " + verifiedUser, 3000);
       }
 
       document.getElementById("addNewSaveBtn").style.display = "block";
@@ -979,7 +1097,7 @@
       document.getElementById("bundleNum").textContent = String(bundleCounter);
       clearBundleInputs();
       document.getElementById("addNewSaveBtn").style.display = "none";
-      document.getElementById("bundleMsg").textContent = "Ready for Package #" + bundleCounter;
+      setGreenSuccess("bundleMsg", "Ready for Package #" + bundleCounter, 3000);
     }
 
     function requestProfileView(profId) {
@@ -1093,7 +1211,7 @@
       writeArr(BUNDLES_KEY, bundles);
 
       document.getElementById("activeProfileTitle").textContent = newName;
-      document.getElementById("profileActionMsg").textContent = "Successful! Saved changes for " + newName + ".";
+      setGreenSuccess("profileActionMsg", "Successful! Saved changes for " + newName + ".", 3000);
       renderVerifiedPanel();
     }
 
@@ -1125,7 +1243,7 @@
       writeArr(BUNDLES_KEY, bundles);
 
       document.getElementById("profileAddKeyVal").value = "";
-      document.getElementById("profileActionMsg").textContent = "Successful! Added (" + addDay + " / Rs " + addPrice + ") with key to " + prof.name + ".";
+      setGreenSuccess("profileActionMsg", "Successful! Added (" + addDay + " / Rs " + addPrice + ") with key to " + prof.name + ".", 3000);
     }
 
     function deleteActiveProfile() {
@@ -1227,7 +1345,6 @@
       const totalCost = unitPrice * qty;
 
       document.getElementById("rGenErr").textContent = "";
-      document.getElementById("rGenMsg").textContent = "";
 
       const allBundles = readArr(BUNDLES_KEY);
       const available = allBundles.filter(
@@ -1270,8 +1387,8 @@
       writeArr(DELIVERED_KEYS_KEY, newlyDelivered.concat(delivered));
 
       lastPurchaseKeys = newlyDelivered.map((d) => d.key);
-      document.getElementById("rGenMsg").textContent = "Successful! " + newlyDelivered.length + " key(s) generated. Balance: Rs " + uData.wallet + ".";
       render();
+      setGreenSuccess("rGenMsg", "Successful! " + newlyDelivered.length + " key(s) generated. Balance: Rs " + uData.wallet + ".", 3000);
     }
 
     function previewTopupPhoto(event) {
@@ -1315,8 +1432,8 @@
       previewEl.src = "";
       previewEl.style.display = "none";
 
-      document.getElementById("rTopupMsg").textContent = "Successful! Top-up request sent.";
       render();
+      setGreenSuccess("rTopupMsg", "Successful! Top-up request sent.", 3000);
     }
 
     function approveTopup(id) {
