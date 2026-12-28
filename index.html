@@ -519,7 +519,7 @@
             <input type="number" id="allEditWallet" min="0" />
 
             <label>Product / Name</label>
-            <input type="text" id="allEditProdName" placeholder="e.g. DRIP APK MODS" />
+            <input type="text" id="allEditProdName" placeholder="e.g. DRIP or REZZX" />
 
             <label>Day</label>
             <input type="text" id="allEditDay" placeholder="e.g. 1 Day or 30 Days" />
@@ -532,11 +532,12 @@
 
             <button type="button" class="primary-btn" onclick="saveAllResellerEdit()">Save</button>
             <button type="button" class="secondary-btn" id="allEditAddNewSaveBtn" onclick="openNextAllResellerEdit()">+ Add New Save</button>
+            <button type="button" class="reject-btn" style="width:100%; margin-top:8px; padding:10px; border-radius:10px;" onclick="toggleAllResellerDeleteList()">All Reseller Deleted</button>
             <div class="err-status" id="allEditSaveErr"></div>
             <div class="status" id="allEditSaveMsg"></div>
 
-            <div class="sub-box">
-              <h4 style="margin:0 0 8px;">Saved List (One Below Another — Delete Applies to All)</h4>
+            <div class="sub-box" id="allResellerDeleteBox" style="display:none;">
+              <h4 style="margin:0 0 8px;">All Reseller Deleted — Select Key / Item to Delete</h4>
               <div class="list-box" id="allResellerItemsList"></div>
             </div>
           </div>
@@ -611,17 +612,18 @@
     const TOP_PROFILE_IMAGE = "";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const SESSION_KEY = "aizan_session_v16";
-    const BUNDLES_KEY = "aizan_bundles_v16";
-    const PROFILES_KEY = "aizan_profiles_v16";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v16";
-    const TOPUPS_KEY = "aizan_topups_v16";
-    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v16";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v16";
+    const SESSION_KEY = "aizan_session_v17";
+    const BUNDLES_KEY = "aizan_bundles_v17";
+    const PROFILES_KEY = "aizan_profiles_v17";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v17";
+    const TOPUPS_KEY = "aizan_topups_v17";
+    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v17";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v17";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
     let isAllResellerEditorOpen = false;
+    let isAllResellerDeleteOpen = false;
     let pendingViewProfile = "";
     let selectedProfileId = null;
     let isProfileViewOpen = false;
@@ -855,6 +857,7 @@
       verifiedUser = null;
       activeEditingGlobalItemId = null;
       isAllResellerEditorOpen = false;
+      isAllResellerDeleteOpen = false;
       pendingViewProfile = "";
       selectedProfileId = null;
       isProfileViewOpen = false;
@@ -880,8 +883,10 @@
 
     function resetAllResellerEditState() {
       isAllResellerEditorOpen = false;
+      isAllResellerDeleteOpen = false;
       activeEditingGlobalItemId = null;
       document.getElementById("allResellerEditorBox").style.display = "none";
+      document.getElementById("allResellerDeleteBox").style.display = "none";
       document.getElementById("allEditSaveErr").textContent = "";
       document.getElementById("allEditSaveMsg").textContent = "";
     }
@@ -933,12 +938,21 @@
               <div class="item-sub">Key: ${escapeHtml(it.key || "-")}</div>
             </div>
           `).join("")
-        : `<div class="item-sub">No items saved yet.</div>`;
+        : `<div class="item-sub">No saved keys / items found.</div>`;
+    }
+
+    function toggleAllResellerDeleteList() {
+      isAllResellerDeleteOpen = !isAllResellerDeleteOpen;
+      document.getElementById("allResellerDeleteBox").style.display = isAllResellerDeleteOpen ? "block" : "none";
+      if (isAllResellerDeleteOpen) {
+        renderAllResellerItemsList();
+      }
     }
 
     function openAllResellerEditDirect() {
       if (!verifiedUser) return;
       isAllResellerEditorOpen = true;
+      isAllResellerDeleteOpen = false;
       activeEditingGlobalItemId = null;
       isProfileViewOpen = false;
       selectedProfileId = null;
@@ -947,6 +961,7 @@
       document.getElementById("profileAuthBox").style.display = "none";
       document.getElementById("selectedProfileBox").style.display = "none";
       document.getElementById("allResellerEditorBox").style.display = "block";
+      document.getElementById("allResellerDeleteBox").style.display = "none";
       document.getElementById("allEditExcludedSelf").textContent = verifiedUser + " & " + DEFAULT_RESELLER.user;
 
       const tpl = getGlobalTemplate();
