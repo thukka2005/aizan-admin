@@ -188,7 +188,7 @@
       border-radius: 10px;
       background: #170c2e;
       border: 1px solid #49258a;
-      min-width: 86px;
+      min-width: 96px;
     }
     .mini-profile-card.active {
       border-color: #9f75ff;
@@ -198,6 +198,7 @@
       font-size: 12px;
       font-weight: bold;
       color: #ffffff;
+      text-align: center;
     }
     .view-btn {
       padding: 4px 10px;
@@ -479,13 +480,13 @@
             <h4 style="margin:0 0 8px;">Package #<span id="bundleNum">1</span></h4>
 
             <label>Name</label>
-            <input type="text" id="bundleName" placeholder="e.g. REZZX" />
+            <input type="text" id="bundleName" placeholder="e.g. DRIP APK MOD or REZZX" />
 
             <label>Day</label>
-            <input type="text" id="bundleDay" placeholder="e.g. 1 Day or 30 Days" />
+            <input type="text" id="bundleDay" placeholder="e.g. 1 day, 3 day, 7 day, 30 day" />
 
             <label>Price (Rs)</label>
-            <input type="number" id="bundlePrice" placeholder="e.g. 600" min="0" />
+            <input type="number" id="bundlePrice" placeholder="e.g. 300 or 600" min="0" />
 
             <label>Key</label>
             <input type="text" id="bundleKey" placeholder="Enter key" />
@@ -494,7 +495,7 @@
               <button class="primary-btn" onclick="saveBundle(false)">All Save</button>
               <button class="approve-btn" style="margin-top:12px; padding:12px; border-radius:12px;" onclick="saveBundle(true)">Profile Save</button>
             </div>
-            <button class="secondary-btn" id="addNewSaveBtn" style="display:none;" onclick="openNextBundle()">+ Add New Save</button>
+            <button class="secondary-btn" id="addNewSaveBtn" style="display:none;" onclick="openNextBundle()">Next</button>
             <div class="status" id="bundleMsg"></div>
           </div>
 
@@ -507,7 +508,7 @@
             <div class="mini-profiles-grid" id="savedProfilesRow"></div>
           </div>
 
-          <!-- Direct All Reseller Edit Editor (No Username/Password Prompt; Applies to All Other Resellers) -->
+          <!-- Direct All Reseller Edit Editor -->
           <div class="sub-box" id="allResellerEditorBox" style="display:none;">
             <div class="item-top">
               <span>All Reseller Edit (All Resellers Except You)</span>
@@ -519,10 +520,10 @@
             <input type="number" id="allEditWallet" min="0" />
 
             <label>Product / Name</label>
-            <input type="text" id="allEditProdName" placeholder="e.g. DRIP or REZZX" />
+            <input type="text" id="allEditProdName" placeholder="e.g. DRIP APK MOD or REZZX" />
 
             <label>Day</label>
-            <input type="text" id="allEditDay" placeholder="e.g. 1 Day or 30 Days" />
+            <input type="text" id="allEditDay" placeholder="e.g. 1 day, 3 day, 7 day, 30 day" />
 
             <label>Price (Rs)</label>
             <input type="number" id="allEditPrice" min="0" />
@@ -531,7 +532,7 @@
             <input type="text" id="allEditKey" placeholder="Enter or edit key" />
 
             <button type="button" class="primary-btn" onclick="saveAllResellerEdit()">Save</button>
-            <button type="button" class="secondary-btn" id="allEditAddNewSaveBtn" onclick="openNextAllResellerEdit()">+ Add New Save</button>
+            <button type="button" class="secondary-btn" id="allEditAddNewSaveBtn" onclick="openNextAllResellerEdit()">Next</button>
             <button type="button" class="reject-btn" style="width:100%; margin-top:8px; padding:10px; border-radius:10px;" onclick="toggleAllResellerDeleteList()">All Reseller Deleted</button>
             <div class="err-status" id="allEditSaveErr"></div>
             <div class="status" id="allEditSaveMsg"></div>
@@ -559,7 +560,7 @@
             <div class="err-status" id="viewAuthErr"></div>
           </div>
 
-          <!-- Unlocked Profile Editor: Name, Day, Price, Key + Save Changes + New Add -->
+          <!-- Unlocked Profile Editor: Name, Day, Price, Key + Save + Next + Line List -->
           <div class="sub-box" id="selectedProfileBox" style="display:none;">
             <div class="item-top">
               <span>Profile: <span id="activeProfileTitle"></span></span>
@@ -572,30 +573,27 @@
             <label>Name</label>
             <input type="text" id="editProfileName" />
 
-            <label>Day</label>
-            <input type="text" id="editProfileDay" placeholder="e.g. 1 Day or 30 Days" />
+            <label>Select / Day</label>
+            <select id="profileDaySelect" onchange="onProfileDaySelectChange()"></select>
+
+            <label>Day (e.g. 1 day, 3 day, 7 day, 15 day, 30 day, 60 day)</label>
+            <input type="text" id="editProfileDay" placeholder="e.g. 1 day" />
 
             <label>Price (Rs)</label>
-            <input type="number" id="editProfilePrice" min="0" />
+            <input type="number" id="editProfilePrice" min="0" placeholder="e.g. 300" />
 
             <label>Key</label>
             <input type="text" id="editProfileKey" placeholder="Enter or edit key" />
 
-            <button class="small-btn" style="margin-top:10px; padding:9px 14px;" onclick="updateProfileDetails()">Save Changes</button>
+            <div class="row-2">
+              <button class="primary-btn" onclick="saveProfileLineItem(false)">Save</button>
+              <button class="secondary-btn" style="margin-top:12px; padding:12px; border-radius:12px;" onclick="saveProfileLineItem(true)">Next</button>
+            </div>
+            <div class="status" id="profileActionMsg"></div>
 
             <div class="sub-box">
-              <h4 style="margin:0 0 6px;">+ New Add (Day, Price & Key)</h4>
-              <label>Day (e.g. 1 Day or 30 Days)</label>
-              <input type="text" id="profileAddKeyDay" placeholder="e.g. 1 Day" />
-
-              <label>Price (Rs)</label>
-              <input type="number" id="profileAddKeyPrice" min="0" placeholder="e.g. 600" />
-
-              <label>Key</label>
-              <input type="text" id="profileAddKeyVal" placeholder="Enter key for this day" />
-
-              <button class="primary-btn" onclick="addNewDayKeyToProfile()">+ New Add</button>
-              <div class="status" id="profileActionMsg"></div>
+              <h4 style="margin:0 0 8px;">Saved Days &amp; Prices (Line List)</h4>
+              <div class="list-box" id="profileDaysLineList"></div>
             </div>
           </div>
         </div>
@@ -612,13 +610,13 @@
     const TOP_PROFILE_IMAGE = "";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const SESSION_KEY = "aizan_session_v18";
-    const BUNDLES_KEY = "aizan_bundles_v18";
-    const PROFILES_KEY = "aizan_profiles_v18";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v18";
-    const TOPUPS_KEY = "aizan_topups_v18";
-    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v18";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v18";
+    const SESSION_KEY = "aizan_session_v19";
+    const BUNDLES_KEY = "aizan_bundles_v19";
+    const PROFILES_KEY = "aizan_profiles_v19";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v19";
+    const TOPUPS_KEY = "aizan_topups_v19";
+    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v19";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v19";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
@@ -1187,14 +1185,22 @@
 
       if (isProfileSave) {
         const profiles = readArr(PROFILES_KEY);
-        profiles.push({
-          id: "PRF-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          user: verifiedUser,
-          name: finalName,
-          day: day,
-          price: price,
-          key: key
-        });
+        const existingProfIdx = profiles.findIndex((p) => p.user === verifiedUser && p.name.toLowerCase() === finalName.toLowerCase());
+        if (existingProfIdx >= 0) {
+          profiles[existingProfIdx].name = finalName;
+          if (day) profiles[existingProfIdx].day = day;
+          if (priceRaw !== "") profiles[existingProfIdx].price = price;
+          if (key) profiles[existingProfIdx].key = key;
+        } else {
+          profiles.push({
+            id: "PRF-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            user: verifiedUser,
+            name: finalName,
+            day: day,
+            price: price,
+            key: key
+          });
+        }
         writeArr(PROFILES_KEY, profiles);
         setGreenSuccess("bundleMsg", "Successful! Profile saved: " + finalName, 3000);
       } else {
@@ -1234,6 +1240,88 @@
       document.getElementById("viewAuthErr").textContent = "";
     }
 
+    function getProfileEntries(profName) {
+      if (!verifiedUser || !profName) return [];
+      return readArr(BUNDLES_KEY).filter(
+        (b) => b.user === verifiedUser && b.name.toLowerCase() === profName.toLowerCase()
+      );
+    }
+
+    function renderProfileViewEditor(prof) {
+      if (!prof) return;
+      document.getElementById("activeProfileTitle").textContent = prof.name;
+      document.getElementById("editProfileName").value = prof.name || "";
+
+      const entries = getProfileEntries(prof.name);
+      const daySel = document.getElementById("profileDaySelect");
+      const presetDays = ["1 day", "3 day", "7 day", "15 day", "30 day", "60 day"];
+      const savedDays = entries.map((e) => e.day).filter(Boolean);
+      const allDays = [...new Set([...savedDays, ...presetDays])];
+
+      daySel.innerHTML = allDays.map((d) => {
+        const match = entries.find((e) => (e.day || "").toLowerCase() === d.toLowerCase());
+        const pr = match ? Number(match.price || 0) : "";
+        return `<option value="${escapeHtml(d)}" data-price="${pr}" data-key="${match ? escapeHtml(match.key || "") : ""}">${escapeHtml(d)}${pr !== "" ? " — Rs " + pr : ""}</option>`;
+      }).join("");
+
+      const initialDay = (entries.length && entries[entries.length - 1].day) || prof.day || "1 day";
+      const initialMatch = entries.find((e) => (e.day || "").toLowerCase() === initialDay.toLowerCase());
+      if ([...daySel.options].some((o) => o.value.toLowerCase() === initialDay.toLowerCase())) {
+        const foundOpt = [...daySel.options].find((o) => o.value.toLowerCase() === initialDay.toLowerCase());
+        daySel.value = foundOpt.value;
+      }
+
+      document.getElementById("editProfileDay").value = initialDay;
+      document.getElementById("editProfilePrice").value = initialMatch ? Number(initialMatch.price || 0) : Number(prof.price || 0);
+      document.getElementById("editProfileKey").value = initialMatch ? (initialMatch.key || "") : (prof.key || "");
+
+      renderProfileDaysLineList(prof.name);
+    }
+
+    function onProfileDaySelectChange() {
+      if (!verifiedUser || !selectedProfileId) return;
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === selectedProfileId);
+      if (!prof) return;
+
+      const daySel = document.getElementById("profileDaySelect");
+      const chosenDay = daySel.value;
+      const entries = getProfileEntries(prof.name);
+      const match = entries.find((e) => (e.day || "").toLowerCase() === chosenDay.toLowerCase());
+
+      document.getElementById("editProfileDay").value = chosenDay;
+      document.getElementById("editProfilePrice").value = match ? Number(match.price || 0) : "";
+      document.getElementById("editProfileKey").value = match ? (match.key || "") : "";
+    }
+
+    function renderProfileDaysLineList(profName) {
+      const listEl = document.getElementById("profileDaysLineList");
+      if (!listEl) return;
+      const entries = getProfileEntries(profName);
+      listEl.innerHTML = entries.length
+        ? entries.map((e, idx) => `
+            <div class="item-card">
+              <div class="item-top">
+                <span>#${idx + 1} ${escapeHtml(e.name)} — ${escapeHtml(e.day || "-")} — Rs ${Number(e.price || 0)}</span>
+                <button type="button" class="reject-btn" onclick="deleteProfileLineEntry('${e.id}')">Delete</button>
+              </div>
+              <div class="item-sub">Key: ${escapeHtml(e.key || "-")}</div>
+            </div>
+          `).join("")
+        : `<div class="item-sub">No days/prices added yet.</div>`;
+    }
+
+    function deleteProfileLineEntry(bundleId) {
+      if (!verifiedUser || !selectedProfileId) return;
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === selectedProfileId);
+      if (!prof) return;
+
+      writeArr(BUNDLES_KEY, readArr(BUNDLES_KEY).filter((b) => b.id !== bundleId));
+      renderProfileViewEditor(prof);
+      setGreenSuccess("profileActionMsg", "Successful! Removed day entry.", 3000);
+    }
+
     function confirmProfileViewAuth() {
       if (!verifiedUser || !pendingViewProfile) return;
       const inUser = document.getElementById("viewAuthUser").value.trim();
@@ -1249,25 +1337,14 @@
       const prof = profiles.find((p) => p.id === pendingViewProfile);
       if (!prof) return;
 
-      const matchingBundles = readArr(BUNDLES_KEY).filter((b) => b.user === verifiedUser && b.name === prof.name && !b.claimed);
-      const latestKey = matchingBundles.length ? (matchingBundles[matchingBundles.length - 1].key || "") : (prof.key || "");
-
       selectedProfileId = prof.id;
       isProfileViewOpen = true;
       pendingViewProfile = "";
       document.getElementById("profileAuthBox").style.display = "none";
       document.getElementById("selectedProfileBox").style.display = "block";
-
-      document.getElementById("activeProfileTitle").textContent = prof.name;
-      document.getElementById("editProfileName").value = prof.name || "";
-      document.getElementById("editProfileDay").value = prof.day || "";
-      document.getElementById("editProfilePrice").value = Number(prof.price || 0);
-      document.getElementById("editProfileKey").value = latestKey;
-
-      document.getElementById("profileAddKeyDay").value = prof.day || "";
-      document.getElementById("profileAddKeyPrice").value = Number(prof.price || 0);
-      document.getElementById("profileAddKeyVal").value = "";
       document.getElementById("profileActionMsg").textContent = "";
+
+      renderProfileViewEditor(prof);
       renderVerifiedPanel();
     }
 
@@ -1278,7 +1355,7 @@
       renderVerifiedPanel();
     }
 
-    function updateProfileDetails() {
+    function saveProfileLineItem(goNext) {
       if (!verifiedUser || !selectedProfileId) return;
       const profiles = readArr(PROFILES_KEY);
       const prof = profiles.find((p) => p.id === selectedProfileId);
@@ -1286,77 +1363,56 @@
 
       const oldName = prof.name;
       const newName = document.getElementById("editProfileName").value.trim() || oldName;
-      const newDay = document.getElementById("editProfileDay").value.trim();
-      const newPrice = Math.max(0, Number(document.getElementById("editProfilePrice").value || 0));
-      const newKey = document.getElementById("editProfileKey").value.trim();
+      const dayVal = document.getElementById("editProfileDay").value.trim();
+      const priceVal = Math.max(0, Number(document.getElementById("editProfilePrice").value || 0));
+      const keyVal = document.getElementById("editProfileKey").value.trim();
 
       prof.name = newName;
-      prof.day = newDay;
-      prof.price = newPrice;
-      prof.key = newKey;
+      if (dayVal) prof.day = dayVal;
+      prof.price = priceVal;
+      if (keyVal) prof.key = keyVal;
       writeArr(PROFILES_KEY, profiles);
 
       const bundles = readArr(BUNDLES_KEY);
-      let updatedExisting = false;
       bundles.forEach((b) => {
-        if (b.user === verifiedUser && b.name === oldName) {
+        if (b.user === verifiedUser && b.name.toLowerCase() === oldName.toLowerCase()) {
           b.name = newName;
-          if (newDay) b.day = newDay;
-          b.price = newPrice;
-          if (!b.claimed && newKey) {
-            b.key = newKey;
-            updatedExisting = true;
-          }
         }
       });
 
-      if (!updatedExisting && newKey) {
-        bundles.push({
-          id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          user: verifiedUser,
-          name: newName,
-          day: newDay,
-          price: newPrice,
-          key: newKey,
-          claimed: false
-        });
+      if (dayVal || keyVal || priceVal > 0) {
+        const existingIdx = bundles.findIndex(
+          (b) => b.user === verifiedUser && b.name.toLowerCase() === newName.toLowerCase() && (b.day || "").toLowerCase() === dayVal.toLowerCase() && !b.claimed
+        );
+        if (existingIdx >= 0) {
+          bundles[existingIdx].day = dayVal;
+          bundles[existingIdx].price = priceVal;
+          if (keyVal) bundles[existingIdx].key = keyVal;
+        } else {
+          bundles.push({
+            id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            user: verifiedUser,
+            name: newName,
+            day: dayVal,
+            price: priceVal,
+            key: keyVal,
+            claimed: false
+          });
+        }
       }
       writeArr(BUNDLES_KEY, bundles);
 
-      document.getElementById("activeProfileTitle").textContent = newName;
-      setGreenSuccess("profileActionMsg", "Successful! Saved changes for " + newName + ".", 3000);
+      renderProfileViewEditor(prof);
       renderVerifiedPanel();
-    }
 
-    function addNewDayKeyToProfile() {
-      if (!verifiedUser || !selectedProfileId) return;
-      const profiles = readArr(PROFILES_KEY);
-      const prof = profiles.find((p) => p.id === selectedProfileId);
-      if (!prof) return;
-
-      const addDay = document.getElementById("profileAddKeyDay").value.trim();
-      const addPrice = Math.max(0, Number(document.getElementById("profileAddKeyPrice").value || prof.price || 0));
-      const addKey = document.getElementById("profileAddKeyVal").value.trim();
-
-      if (!addDay || !addKey) {
-        document.getElementById("profileActionMsg").textContent = "Enter Day and Key.";
-        return;
+      if (goNext) {
+        document.getElementById("editProfileDay").value = "";
+        document.getElementById("editProfilePrice").value = "";
+        document.getElementById("editProfileKey").value = "";
+        setGreenSuccess("profileActionMsg", "Saved! Ready for next day & price below.", 3000);
+      } else {
+        setGreenSuccess("profileActionMsg", "Successful! Saved " + dayVal + " (Rs " + priceVal + ") for " + newName + ".", 3000);
       }
-
-      const bundles = readArr(BUNDLES_KEY);
-      bundles.push({
-        id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        user: verifiedUser,
-        name: prof.name,
-        day: addDay,
-        price: addPrice,
-        key: addKey,
-        claimed: false
-      });
-      writeArr(BUNDLES_KEY, bundles);
-
-      document.getElementById("profileAddKeyVal").value = "";
-      setGreenSuccess("profileActionMsg", "Successful! Added (" + addDay + " / Rs " + addPrice + ") with key to " + prof.name + ".", 3000);
     }
 
     function deleteActiveProfile() {
@@ -1367,7 +1423,7 @@
 
       writeArr(PROFILES_KEY, profiles.filter((p) => p.id !== selectedProfileId));
       if (profName) {
-        writeArr(BUNDLES_KEY, readArr(BUNDLES_KEY).filter((b) => !(b.user === verifiedUser && b.name === profName)));
+        writeArr(BUNDLES_KEY, readArr(BUNDLES_KEY).filter((b) => !(b.user === verifiedUser && b.name.toLowerCase() === profName.toLowerCase())));
       }
       selectedProfileId = null;
       isProfileViewOpen = false;
