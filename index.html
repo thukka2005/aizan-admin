@@ -612,13 +612,13 @@
     const TOP_PROFILE_IMAGE = "";
     const ADMIN_PIN = "2262";
     const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
-    const SESSION_KEY = "aizan_session_v17";
-    const BUNDLES_KEY = "aizan_bundles_v17";
-    const PROFILES_KEY = "aizan_profiles_v17";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v17";
-    const TOPUPS_KEY = "aizan_topups_v17";
-    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v17";
-    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v17";
+    const SESSION_KEY = "aizan_session_v18";
+    const BUNDLES_KEY = "aizan_bundles_v18";
+    const PROFILES_KEY = "aizan_profiles_v18";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v18";
+    const TOPUPS_KEY = "aizan_topups_v18";
+    const GLOBAL_RESELLER_TEMPLATE_KEY = "aizan_all_resellers_template_v18";
+    const GLOBAL_RESELLER_ITEMS_KEY = "aizan_all_resellers_items_v18";
 
     let verifiedUser = null;
     let activeEditingGlobalItemId = null;
@@ -656,6 +656,59 @@
       }
     }
 
+    function migrateLegacyGlobalItems() {
+      const existing = readArr(GLOBAL_RESELLER_ITEMS_KEY);
+      const merged = [...existing];
+      const seenSignatures = new Set(
+        merged.map((it) => `${(it.name || "").trim().toLowerCase()}|${(it.day || "").trim().toLowerCase()}|${Number(it.price || 0)}|${(it.key || "").trim()}`)
+      );
+
+      const addUnique = (name, day, price, key, preferredId) => {
+        const cleanName = (name || "").trim();
+        const cleanDay = (day || "").trim();
+        const cleanPrice = Math.max(0, Number(price || 0));
+        const cleanKey = (key || "").trim();
+        if (!cleanName && !cleanDay && !cleanKey && cleanPrice <= 0) return;
+        const sig = `${cleanName.toLowerCase()}|${cleanDay.toLowerCase()}|${cleanPrice}|${cleanKey}`;
+        if (seenSignatures.has(sig)) return;
+        seenSignatures.add(sig);
+        merged.push({
+          id: preferredId || ("GLB-MIG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7)),
+          name: cleanName || "Default",
+          day: cleanDay,
+          price: cleanPrice,
+          key: cleanKey
+        });
+      };
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith("aizan_all_resellers_items_") && k !== GLOBAL_RESELLER_ITEMS_KEY) {
+          try {
+            const arr = JSON.parse(localStorage.getItem(k) || "[]");
+            if (Array.isArray(arr)) {
+              arr.forEach((it) => addUnique(it.name, it.day, it.price, it.key, it.id));
+            }
+          } catch (e) {}
+        }
+        if (k.startsWith("aizan_bundles_")) {
+          try {
+            const arr = JSON.parse(localStorage.getItem(k) || "[]");
+            if (Array.isArray(arr)) {
+              arr.forEach((b) => {
+                if (!isExcludedSelf(b.user)) {
+                  addUnique(b.name, b.day, b.price, b.key, b.globalEntryId || b.id);
+                }
+              });
+            }
+          } catch (e) {}
+        }
+      }
+
+      saveGlobalItems(merged);
+    }
+
     function initDefaults() {
       if (!getUser(DEFAULT_RESELLER.user)) {
         saveUser({ ...DEFAULT_RESELLER });
@@ -665,6 +718,7 @@
       if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
       if (!localStorage.getItem(TOPUPS_KEY)) localStorage.setItem(TOPUPS_KEY, "[]");
       if (!localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY)) localStorage.setItem(GLOBAL_RESELLER_ITEMS_KEY, "[]");
+      migrateLegacyGlobalItems();
       renderTopProfileAvatar();
     }
 
@@ -701,6 +755,7 @@
       localStorage.setItem(GLOBAL_RESELLER_TEMPLATE_KEY, JSON.stringify(tpl));
     }
     function getGlobalItems() {
+      migrateLegacyGlobalItems();
       const raw = localStorage.getItem(GLOBAL_RESELLER_ITEMS_KEY);
       return raw ? JSON.parse(raw) : [];
     }
@@ -718,15 +773,55 @@
       saveGlobalItems(items);
     }
     function deleteGlobalItem(entryId) {
-      const items = getGlobalItems().filter((x) => x.id !== entryId);
+      const allItems = getGlobalItems();
+      const targetItem = allItems.find((x) => x.id === entryId);
+      const items = allItems.filter((x) => x.id !== entryId);
       saveGlobalItems(items);
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("aizan_all_resellers_items_") && k !== GLOBAL_RESELLER_ITEMS_KEY) {
+          try {
+            const legacyArr = JSON.parse(localStorage.getItem(k) || "[]");
+            const filteredLegacy = legacyArr.filter((x) => {
+              if (x.id === entryId) return false;
+              if (targetItem && (x.name || "") === (targetItem.name || "") && (x.day || "") === (targetItem.day || "") && (x.key || "") === (targetItem.key || "")) {
+                return false;
+              }
+              return true;
+            });
+            localStorage.setItem(k, JSON.stringify(filteredLegacy));
+          } catch (e) {}
+        }
+      }
+
       if (activeEditingGlobalItemId === entryId) {
         activeEditingGlobalItemId = null;
       }
 
       const targetUsers = getAllResellerUsernames().filter((u) => !isExcludedSelf(u));
-      const bundles = readArr(BUNDLES_KEY).filter((b) => !(b.globalEntryId === entryId && targetUsers.includes(b.user)));
-      writeArr(BUNDLES_KEY, bundles);
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("aizan_bundles_")) {
+          try {
+            const bArr = JSON.parse(localStorage.getItem(k) || "[]");
+            const nextBArr = bArr.filter((b) => {
+              if (!targetUsers.includes(b.user)) return true;
+              if (b.globalEntryId === entryId || b.id === entryId) return false;
+              if (
+                targetItem &&
+                (b.name || "") === (targetItem.name || "") &&
+                (b.day || "") === (targetItem.day || "") &&
+                (b.key || "") === (targetItem.key || "")
+              ) {
+                return false;
+              }
+              return true;
+            });
+            localStorage.setItem(k, JSON.stringify(nextBArr));
+          } catch (e) {}
+        }
+      }
 
       syncAllOtherResellers();
       renderAllResellerItemsList();
@@ -952,7 +1047,7 @@
     function openAllResellerEditDirect() {
       if (!verifiedUser) return;
       isAllResellerEditorOpen = true;
-      isAllResellerDeleteOpen = false;
+      isAllResellerDeleteOpen = true;
       activeEditingGlobalItemId = null;
       isProfileViewOpen = false;
       selectedProfileId = null;
@@ -961,7 +1056,7 @@
       document.getElementById("profileAuthBox").style.display = "none";
       document.getElementById("selectedProfileBox").style.display = "none";
       document.getElementById("allResellerEditorBox").style.display = "block";
-      document.getElementById("allResellerDeleteBox").style.display = "none";
+      document.getElementById("allResellerDeleteBox").style.display = "block";
       document.getElementById("allEditExcludedSelf").textContent = verifiedUser + " & " + DEFAULT_RESELLER.user;
 
       const tpl = getGlobalTemplate();
