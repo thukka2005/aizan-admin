@@ -6,35 +6,139 @@
   <title>AIZAN ADMIN</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #0d0718;
+      background: #090414;
       color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
+
+    /* பல வண்ண சிறிய வட்டங்கள் சுற்றித் திரியும் பின்னணி */
+    .orb-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(6px);
+      opacity: 0.72;
+      mix-blend-mode: screen;
+      animation: floatOrb linear infinite;
+    }
+
+    .orb-1 {
+      width: 46px; height: 46px;
+      top: 12%; left: 10%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #8b5cf6 65%, transparent 100%);
+      animation-duration: 14s;
+    }
+    .orb-2 {
+      width: 32px; height: 32px;
+      top: 24%; left: 78%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #ec4899 65%, transparent 100%);
+      animation-duration: 11s;
+      animation-delay: -2s;
+    }
+    .orb-3 {
+      width: 58px; height: 58px;
+      top: 58%; left: 16%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #06b6d4 65%, transparent 100%);
+      animation-duration: 18s;
+      animation-delay: -5s;
+    }
+    .orb-4 {
+      width: 28px; height: 28px;
+      top: 68%; left: 82%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #22c55e 65%, transparent 100%);
+      animation-duration: 12s;
+      animation-delay: -4s;
+    }
+    .orb-5 {
+      width: 40px; height: 40px;
+      top: 40%; left: 48%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #f59e0b 65%, transparent 100%);
+      animation-duration: 16s;
+      animation-delay: -7s;
+    }
+    .orb-6 {
+      width: 24px; height: 24px;
+      top: 82%; left: 42%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #3b82f6 65%, transparent 100%);
+      animation-duration: 10s;
+      animation-delay: -3s;
+    }
+    .orb-7 {
+      width: 36px; height: 36px;
+      top: 15%; left: 45%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #a855f7 65%, transparent 100%);
+      animation-duration: 15s;
+      animation-delay: -8s;
+    }
+    .orb-8 {
+      width: 22px; height: 22px;
+      top: 48%; left: 88%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #14b8a6 65%, transparent 100%);
+      animation-duration: 9s;
+      animation-delay: -1s;
+    }
+
+    @keyframes floatOrb {
+      0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(1);
+      }
+      25% {
+        transform: translate(38px, -34px) rotate(90deg) scale(1.12);
+      }
+      50% {
+        transform: translate(-24px, -56px) rotate(180deg) scale(0.92);
+      }
+      75% {
+        transform: translate(-42px, 24px) rotate(270deg) scale(1.08);
+      }
+      100% {
+        transform: translate(0px, 0px) rotate(360deg) scale(1);
+      }
+    }
+
+    /* கண்ணாடி மேல் பட்டை */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
-      background: #170c2b;
-      border-bottom: 1px solid #2c1852;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       position: sticky;
       top: 0;
       z-index: 10;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
+
     .brand-left {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     .top-profile-avatar {
       width: 40px;
       height: 40px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid #9f75ff;
-      background: #351b66;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.55), rgba(236, 72, 153, 0.45));
+      backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -42,20 +146,28 @@
       font-size: 15px;
       color: #ffffff;
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
     }
-    .brand-title { font-size: 17px; font-weight: bold; }
+
+    .brand-title { font-size: 17px; font-weight: bold; letter-spacing: 0.4px; }
+
     .badge {
       display: inline-block;
       margin-top: 4px;
-      padding: 2px 8px;
+      padding: 2px 9px;
       font-size: 11px;
-      border-radius: 6px;
-      background: #351b66;
-      color: #e9dcff;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f3e8ff;
     }
+
     .top-right { display: flex; align-items: center; gap: 8px; }
+
     .wallet-pill {
-      background: #3d1e75;
+      background: rgba(139, 92, 246, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
       padding: 8px 14px;
       border-radius: 16px;
       font-weight: bold;
@@ -64,93 +176,144 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
+
     .logout-btn {
-      padding: 8px 10px;
+      padding: 8px 11px;
       border-radius: 12px;
-      border: 1px solid #49258a;
-      background: #221042;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
+      transition: 0.2s ease;
     }
-    .container { max-width: 560px; margin: 18px auto; padding: 0 14px 48px; }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      margin: 18px auto;
+      padding: 0 14px 52px;
+    }
+
+    /* கண்ணாடி கார்டுகள் */
     .card {
-      background: #160b29;
-      border: 1px solid #2d1854;
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
       padding: 18px;
       margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
-    .section-title { margin: 0 0 12px; font-size: 16px; color: #efe6ff; }
+
+    .section-title { margin: 0 0 12px; font-size: 16px; color: #f5efff; }
+
     .sub-box {
-      background: #0d061c;
-      border: 1px solid #29154d;
-      border-radius: 12px;
+      background: rgba(10, 6, 22, 0.45);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
       padding: 12px;
       margin-top: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
+
     .pay-info-box {
-      background: #0d061c;
-      border: 1px solid #2d1854;
-      border-radius: 12px;
+      background: rgba(10, 6, 22, 0.48);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
     }
+
     .pay-line {
       margin-top: 6px;
       font-size: 13px;
-      color: #e6dcff;
+      color: #ede4ff;
       line-height: 1.5;
     }
+
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+
     .tab-btn {
       flex: 1;
       min-width: 90px;
       padding: 10px;
-      border: 1px solid #351b66;
-      background: #100720;
-      color: #cbb8f5;
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      color: #d8c7ff;
+      border-radius: 12px;
       cursor: pointer;
       font-weight: bold;
       font-size: 13px;
+      transition: 0.2s ease;
     }
-    .tab-btn.active { background: #5b2cc4; color: #ffffff; border-color: #7c4dff; }
-    label { display: block; margin-top: 10px; margin-bottom: 5px; font-size: 13px; color: #d8c7ff; }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.72), rgba(219, 39, 119, 0.55));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+    }
+
+    label { display: block; margin-top: 10px; margin-bottom: 5px; font-size: 13px; color: #e4d8ff; }
+
     input, select {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #351b66;
-      background: #0b0516;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 5, 20, 0.55);
+      backdrop-filter: blur(10px);
       color: #ffffff;
       font-size: 14px;
+      outline: none;
     }
+
+    input:focus, select:focus {
+      border-color: rgba(168, 85, 247, 0.85);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+
     .upload-box {
       display: block;
       margin-top: 6px;
       padding: 14px 12px;
-      border: 1px dashed #6c38e8;
-      border-radius: 12px;
-      background: #0b0516;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      background: rgba(10, 6, 22, 0.45);
+      backdrop-filter: blur(10px);
       text-align: center;
       cursor: pointer;
-      color: #d8c7ff;
+      color: #e4d8ff;
       font-size: 13px;
     }
+
     .preview-img {
       margin-top: 10px;
       max-width: 100%;
       max-height: 220px;
-      border-radius: 10px;
-      border: 1px solid #351b66;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       display: block;
     }
+
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
     .inline-add { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .inline-add input { flex: 1; }
+
     .profiles-header-row {
       display: flex;
       justify-content: space-between;
@@ -159,148 +322,189 @@
       flex-wrap: wrap;
       margin-bottom: 6px;
     }
+
     .all-reseller-edit-btn {
       padding: 7px 12px;
-      border: 1px solid #8a5cff;
-      border-radius: 8px;
-      background: #47219e;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      background: rgba(109, 40, 217, 0.48);
+      backdrop-filter: blur(10px);
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
+
     .all-reseller-edit-btn.active {
-      background: #6c38e8;
-      border-color: #b794ff;
+      background: rgba(139, 92, 246, 0.78);
+      border-color: rgba(255, 255, 255, 0.45);
     }
+
     .mini-profiles-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
     }
+
     .mini-profile-card {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: #170c2e;
-      border: 1px solid #49258a;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       min-width: 96px;
     }
+
     .mini-profile-card.active {
-      border-color: #9f75ff;
-      background: #281352;
+      border-color: rgba(192, 132, 252, 0.85);
+      background: rgba(139, 92, 246, 0.25);
     }
+
     .mini-profile-name {
       font-size: 12px;
       font-weight: bold;
       color: #ffffff;
       text-align: center;
     }
+
     .view-btn {
       padding: 4px 10px;
-      border: none;
-      border-radius: 6px;
-      background: #6c38e8;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      background: rgba(124, 58, 237, 0.65);
       color: #ffffff;
       font-size: 11px;
       font-weight: bold;
       cursor: pointer;
     }
+
     .total-box {
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #351b66;
-      background: #0b0516;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(9, 5, 20, 0.55);
       font-weight: bold;
       text-align: right;
       margin-top: 10px;
     }
+
     .primary-btn {
       width: 100%;
       margin-top: 12px;
       padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: #6c38e8;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.78), rgba(79, 70, 229, 0.72));
+      backdrop-filter: blur(12px);
       color: #ffffff;
       font-size: 14px;
       font-weight: bold;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
+
     .secondary-btn {
       width: 100%;
       margin-top: 8px;
       padding: 10px;
-      border: 1px solid #5b2cc4;
-      border-radius: 10px;
-      background: #1b0d36;
-      color: #e9dcff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      color: #f3e8ff;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
     }
+
     .small-btn {
       padding: 6px 10px;
-      border: none;
-      border-radius: 8px;
-      background: #4e27ad;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      background: rgba(124, 58, 237, 0.55);
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
+
     .approve-btn {
       padding: 7px 12px;
-      border: none;
-      border-radius: 8px;
-      background: #1d8f56;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.65);
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
       white-space: nowrap;
     }
+
     .reject-btn {
       padding: 7px 12px;
-      border: none;
-      border-radius: 8px;
-      background: #a82848;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      background: rgba(225, 29, 72, 0.65);
       color: #ffffff;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
       white-space: nowrap;
     }
+
     .status {
       margin-top: 10px;
       font-size: 13px;
-      color: #2ee678;
+      color: #4ade80;
       font-weight: bold;
       min-height: 18px;
     }
-    .err-status { margin-top: 10px; font-size: 13px; color: #ff9eb5; min-height: 18px; }
+
+    .err-status { margin-top: 10px; font-size: 13px; color: #fda4af; min-height: 18px; }
     .list-box { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+
     .item-card {
-      background: #0d061c;
-      border: 1px solid #29154d;
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
       padding: 12px;
       font-size: 13px;
     }
+
     .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: bold; }
-    .item-sub { margin-top: 6px; color: #cbb8f5; font-size: 12px; word-break: break-all; }
+    .item-sub { margin-top: 6px; color: #d8c7ff; font-size: 12px; word-break: break-all; }
     .action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    .stat-box { background: #0d061c; border: 1px solid #29154d; border-radius: 12px; padding: 12px; }
-    .stat-label { font-size: 12px; color: #cbb8f5; }
+
+    .stat-box {
+      background: rgba(10, 6, 22, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label { font-size: 12px; color: #d8c7ff; }
     .stat-val { margin-top: 4px; font-size: 15px; font-weight: bold; word-break: break-all; }
   </style>
 </head>
 <body>
+  <!-- கலர் கலரான சிறிய கண்ணாடி வட்டங்கள் -->
+  <div class="orb-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+    <span class="orb orb-5"></span>
+    <span class="orb orb-6"></span>
+    <span class="orb orb-7"></span>
+    <span class="orb orb-8"></span>
+  </div>
+
   <header class="topbar">
     <div class="brand-left">
       <div id="topProfileAvatar" class="top-profile-avatar">A</div>
@@ -493,7 +697,7 @@
 
             <div class="row-2">
               <button class="primary-btn" onclick="saveBundle(false)">All Save</button>
-              <button class="approve-btn" style="margin-top:12px; padding:12px; border-radius:12px;" onclick="saveBundle(true)">Profile Save</button>
+              <button class="approve-btn" style="margin-top:12px; padding:12px; border-radius:14px;" onclick="saveBundle(true)">Profile Save</button>
             </div>
             <button class="secondary-btn" id="addNewSaveBtn" style="display:none;" onclick="openNextBundle()">Next</button>
             <div class="status" id="bundleMsg"></div>
@@ -530,7 +734,7 @@
 
             <button type="button" class="primary-btn" onclick="saveAllResellerEdit()">Save</button>
             <button type="button" class="secondary-btn" id="allEditAddNewSaveBtn" onclick="openNextAllResellerEdit()">Next</button>
-            <button type="button" class="reject-btn" style="width:100%; margin-top:8px; padding:10px; border-radius:10px;" onclick="toggleAllResellerDeleteList()">All Reseller Deleted</button>
+            <button type="button" class="reject-btn" style="width:100%; margin-top:8px; padding:10px; border-radius:12px;" onclick="toggleAllResellerDeleteList()">All Reseller Deleted</button>
             <div class="err-status" id="allEditSaveErr"></div>
             <div class="status" id="allEditSaveMsg"></div>
 
@@ -584,7 +788,7 @@
 
             <div class="row-2">
               <button class="primary-btn" onclick="saveProfileLineItem(false)">Save</button>
-              <button class="secondary-btn" style="margin-top:12px; padding:12px; border-radius:12px;" onclick="saveProfileLineItem(true)">Next</button>
+              <button class="secondary-btn" style="margin-top:12px; padding:12px; border-radius:14px;" onclick="saveProfileLineItem(true)">Next</button>
             </div>
             <div class="status" id="profileActionMsg"></div>
 
