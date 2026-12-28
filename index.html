@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIZAN ADMIN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0d0718;
+      color: #ffffff;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: #170c2b;
+      border-bottom: 1px solid #2c1852;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand-title { font-size: 17px; font-weight: bold; }
+    .badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: #351b66;
+      color: #e9dcff;
+    }
+    .top-right { display: flex; align-items: center; gap: 8px; }
+    .wallet-pill {
+      background: #3d1e75;
+      padding: 8px 14px;
+      border-radius: 16px;
+      font-weight: bold;
+      font-size: 14px;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .logout-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid #49258a;
+      background: #221042;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .container { max-width: 560px; margin: 18px auto; padding: 0 14px 48px; }
+    .card {
+      background: #160b29;
+      border: 1px solid #2d1854;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .section-title { margin: 0 0 12px; font-size: 16px; color: #efe6ff; }
+    .sub-box {
+      background: #0d061c;
+      border: 1px solid #29154d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .pay-info-box {
+      background: #0d061c;
+      border: 1px solid #2d1854;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .pay-line {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #e6dcff;
+      line-height: 1.5;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 10px;
+      border: 1px solid #351b66;
+      background: #100720;
+      color: #cbb8f5;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .tab-btn.active { background: #5b2cc4; color: #ffffff; border-color: #7c4dff; }
+    label { display: block; margin-top: 10px; margin-bottom: 5px; font-size: 13px; color: #d8c7ff; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #351b66;
+      background: #0b0516;
+      color: #ffffff;
+      font-size: 14px;
+    }
+    .upload-box {
+      display: block;
+      margin-top: 6px;
+      padding: 14px 12px;
+      border: 1px dashed #6c38e8;
+      border-radius: 12px;
+      background: #0b0516;
+      text-align: center;
+      cursor: pointer;
+      color: #d8c7ff;
+      font-size: 13px;
+    }
+    .preview-img {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1px solid #351b66;
+      display: block;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+    .inline-add { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+    .inline-add input { flex: 1; }
+    .mini-profiles-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-profile-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #170c2e;
+      border: 1px solid #49258a;
+      min-width: 86px;
+    }
+    .mini-profile-card.active {
+      border-color: #9f75ff;
+      background: #281352;
+    }
+    .mini-profile-name {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+    .view-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 6px;
+      background: #6c38e8;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .total-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #351b66;
+      background: #0b0516;
+      font-weight: bold;
+      text-align: right;
+      margin-top: 10px;
+    }
+    .primary-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #6c38e8;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid #5b2cc4;
+      border-radius: 10px;
+      background: #1b0d36;
+      color: #e9dcff;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .small-btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4e27ad;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .approve-btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #1d8f56;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .reject-btn {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #a82848;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .status { margin-top: 10px; font-size: 13px; color: #b8ffcf; min-height: 18px; }
+    .err-status { margin-top: 10px; font-size: 13px; color: #ff9eb5; min-height: 18px; }
+    .list-box { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: #0d061c;
+      border: 1px solid #29154d;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: bold; }
+    .item-sub { margin-top: 6px; color: #cbb8f5; font-size: 12px; word-break: break-all; }
+    .action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #0d061c; border: 1px solid #29154d; border-radius: 12px; padding: 12px; }
+    .stat-label { font-size: 12px; color: #cbb8f5; }
+    .stat-val { margin-top: 4px; font-size: 15px; font-weight: bold; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand-title">AIZAN ADMIN</div>
+      <span class="badge" id="roleBadge">RESELLER PANEL</span>
+    </div>
+    <div class="top-right">
+      <div class="wallet-pill" id="walletText">Rs 0</div>
+      <button class="logout-btn" id="logoutBtn" style="display:none;" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth Card -->
+    <div class="card" id="authCard">
+      <div class="tabs">
+        <button class="tab-btn active" id="loginTab" onclick="showAuthTab('login')">Reseller Login</button>
+        <button class="tab-btn" id="regTab" onclick="showAuthTab('register')">Register</button>
+        <button class="tab-btn" id="adminTab" onclick="showAuthTab('admin')">Main Admin</button>
+      </div>
+
+      <div id="loginBox">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="Enter reseller username" />
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" />
+        <button class="primary-btn" onclick="handleResellerLogin()">Login</button>
+      </div>
+
+      <div id="registerBox" style="display:none;">
+        <label>New Username</label>
+        <input type="text" id="regUser" placeholder="Create username" />
+        <label>Password</label>
+        <input type="password" id="regPass" placeholder="Create password" />
+        <button class="primary-btn" onclick="handleRegister()">Register</button>
+      </div>
+
+      <div id="adminLoginBox" style="display:none;">
+        <label>Main Admin PIN</label>
+        <input type="password" id="adminPinInput" placeholder="Enter Admin PIN" />
+        <button class="primary-btn" onclick="handleAdminLogin()">Open Main Menu</button>
+      </div>
+
+      <div class="status" id="authMsg"></div>
+    </div>
+
+    <!-- Reseller Panel (No Edit Controls) -->
+    <div id="resellerArea" style="display:none;">
+      <div class="card">
+        <h2 class="section-title">Seller Panel — <span id="resellerNameLabel">User</span></h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Wallet Balance</div>
+            <div class="stat-val" id="resellerWallet">Rs 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Received Keys</div>
+            <div class="stat-val" id="resellerKeyCount">0</div>
+          </div>
+        </div>
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn active" id="rNavGen" onclick="showResellerTab('gen')">Key Generator</button>
+          <button class="tab-btn" id="rNavTopup" onclick="showResellerTab('topup')">Wallet top up</button>
+          <button class="tab-btn" id="rNavKeys" onclick="showResellerTab('keys')">My Keys</button>
+        </div>
+      </div>
+
+      <div class="card" id="rGenSection">
+        <h3 class="section-title">Key Generator</h3>
+        <label>Name / Product</label>
+        <select id="rProductSelect" onchange="populateDaysForName()"></select>
+
+        <label>Day</label>
+        <select id="rPlanSelect" onchange="updateTotalCost()"></select>
+
+        <div class="row-2">
+          <div>
+            <label>Quantity</label>
+            <input type="number" id="rQty" value="1" min="1" onchange="updateTotalCost()" />
+          </div>
+          <div>
+            <label>Total</label>
+            <div class="total-box" id="rTotalBox">Rs 0</div>
+          </div>
+        </div>
+
+        <button class="primary-btn" onclick="claimAssignedKeys()">Generate Keys</button>
+        <div class="err-status" id="rGenErr"></div>
+        <div class="status" id="rGenMsg"></div>
+
+        <div id="purchaseKeysBox" style="display:none; margin-top:14px;">
+          <div class="item-top">
+            <span>Keys from this purchase</span>
+            <button class="small-btn" onclick="copyAllPurchaseKeys(this)">Copy all</button>
+          </div>
+          <div class="list-box" id="purchaseKeysList"></div>
+        </div>
+      </div>
+
+      <div class="card" id="rTopupSection" style="display:none;">
+        <div class="pay-info-box">
+          <div class="item-top">
+            <span>HOW TO PAY</span>
+            <button class="small-btn" onclick="copyPaymentDetails(this)">Copy</button>
+          </div>
+          <div class="pay-line">
+            BANK: BOC<br />
+            NAME: vijayakumar<br />
+            ACCOUNT NUMBER: 86703558<br />
+            EZ NUMBER: 0766758678
+          </div>
+        </div>
+
+        <h3 class="section-title">Wallet top up</h3>
+        <label>Amount (Rs)</label>
+        <input type="number" id="rTopupAmt" placeholder="Enter amount" min="1" />
+
+        <label>Reference / sender name</label>
+        <input type="text" id="rTopupRef" placeholder="Transaction ID or note" />
+
+        <label>Payment screenshot</label>
+        <label class="upload-box" for="rTopupPhoto">Tap to upload screenshot (JPG or PNG)</label>
+        <input type="file" id="rTopupPhoto" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="previewTopupPhoto(event)" />
+        <img id="rTopupPreview" class="preview-img" style="display:none;" alt="Payment screenshot preview" />
+
+        <button class="primary-btn" onclick="submitTopup()">Send top-up request</button>
+        <div class="status" id="rTopupMsg"></div>
+        <div class="list-box" id="rTopupHistory"></div>
+      </div>
+
+      <div class="card" id="rKeysSection" style="display:none;">
+        <div class="item-top">
+          <h3 class="section-title" style="margin:0;">My Keys</h3>
+          <button class="small-btn" onclick="copyAllMyKeys(this)">Copy all</button>
+        </div>
+        <div class="list-box" id="rAllKeysList"></div>
+      </div>
+    </div>
+
+    <!-- Main Admin Menu -->
+    <div id="adminArea" style="display:none;">
+      <div class="card">
+        <h2 class="section-title">Main Menu (Admin Control)</h2>
+
+        <label>Reseller Username</label>
+        <input type="text" id="verifyUser" placeholder="Enter reseller username" />
+
+        <label>Reseller Password</label>
+        <input type="password" id="verifyPass" placeholder="Enter reseller password" />
+
+        <button class="primary-btn" onclick="verifyResellerId()">Verify ID</button>
+        <div class="err-status" id="verifyErr"></div>
+        <div class="status" id="verifyMsg"></div>
+
+        <div class="sub-box" id="verifiedIdPanel" style="display:none;">
+          <div class="item-top">
+            <span>Verified ID: <span id="vIdName"></span></span>
+            <span>Wallet: Rs <span id="vIdWallet">0</span></span>
+          </div>
+
+          <label>Money Add (Rs)</label>
+          <div class="inline-add">
+            <input type="number" id="addMoneyInput" placeholder="e.g. 900" min="1" />
+            <button class="approve-btn" onclick="addMoneyToVerifiedId()">Add Money</button>
+          </div>
+
+          <label>Money Delete (Rs)</label>
+          <div class="inline-add">
+            <input type="number" id="deleteMoneyInput" placeholder="e.g. 60" min="1" />
+            <button class="reject-btn" onclick="deleteMoneyFromVerifiedId()">Confirm</button>
+          </div>
+          <div class="status" id="moneyAddMsg"></div>
+
+          <div class="sub-box">
+            <h4 style="margin:0 0 8px;">Package #<span id="bundleNum">1</span></h4>
+
+            <label>Name</label>
+            <input type="text" id="bundleName" placeholder="e.g. REZZX" />
+
+            <label>Day</label>
+            <input type="text" id="bundleDay" placeholder="e.g. 1 Day or 30 Days" />
+
+            <label>Price (Rs)</label>
+            <input type="number" id="bundlePrice" placeholder="e.g. 600" min="0" />
+
+            <label>Key</label>
+            <input type="text" id="bundleKey" placeholder="Enter key" />
+
+            <div class="row-2">
+              <button class="primary-btn" onclick="saveBundle(false)">All Save</button>
+              <button class="approve-btn" style="margin-top:12px; padding:12px; border-radius:12px;" onclick="saveBundle(true)">Profile Save</button>
+            </div>
+            <button class="secondary-btn" id="addNewSaveBtn" style="display:none;" onclick="openNextBundle()">+ Add New Save</button>
+            <div class="status" id="bundleMsg"></div>
+          </div>
+
+          <!-- Saved Profiles (Only added via Profile Save) -->
+          <div class="sub-box">
+            <h4 style="margin:0 0 6px;">Saved Profiles</h4>
+            <div class="mini-profiles-grid" id="savedProfilesRow"></div>
+          </div>
+
+          <!-- Auth Prompt When View Is Clicked -->
+          <div class="sub-box" id="profileAuthBox" style="display:none;">
+            <div class="item-top">
+              <span>Verify for View: <span id="authTargetProfile"></span></span>
+              <button class="reject-btn" onclick="cancelProfileAuth()">Cancel</button>
+            </div>
+
+            <label>Username</label>
+            <input type="text" id="viewAuthUser" placeholder="Enter username" />
+
+            <label>Password</label>
+            <input type="password" id="viewAuthPass" placeholder="Enter password" />
+
+            <button class="primary-btn" onclick="confirmProfileViewAuth()">Confirm</button>
+            <div class="err-status" id="viewAuthErr"></div>
+          </div>
+
+          <!-- Unlocked Profile Editor: Name, Day, Price, Key + Save Changes + New Add -->
+          <div class="sub-box" id="selectedProfileBox" style="display:none;">
+            <div class="item-top">
+              <span>Profile: <span id="activeProfileTitle"></span></span>
+              <div style="display:flex; gap:6px;">
+                <button class="small-btn" onclick="closeProfileView()">Close</button>
+                <button class="reject-btn" onclick="deleteActiveProfile()">Delete</button>
+              </div>
+            </div>
+
+            <label>Name</label>
+            <input type="text" id="editProfileName" />
+
+            <label>Day</label>
+            <input type="text" id="editProfileDay" placeholder="e.g. 1 Day or 30 Days" />
+
+            <label>Price (Rs)</label>
+            <input type="number" id="editProfilePrice" min="0" />
+
+            <label>Key</label>
+            <input type="text" id="editProfileKey" placeholder="Enter or edit key" />
+
+            <button class="small-btn" style="margin-top:10px; padding:9px 14px;" onclick="updateProfileDetails()">Save Changes</button>
+
+            <div class="sub-box">
+              <h4 style="margin:0 0 6px;">+ New Add (Day, Price & Key)</h4>
+              <label>Day (e.g. 1 Day or 30 Days)</label>
+              <input type="text" id="profileAddKeyDay" placeholder="e.g. 1 Day" />
+
+              <label>Price (Rs)</label>
+              <input type="number" id="profileAddKeyPrice" min="0" placeholder="e.g. 600" />
+
+              <label>Key</label>
+              <input type="text" id="profileAddKeyVal" placeholder="Enter key for this day" />
+
+              <button class="primary-btn" onclick="addNewDayKeyToProfile()">+ New Add</button>
+              <div class="status" id="profileActionMsg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Top-Up Approvals</h3>
+        <div class="list-box" id="aTopupList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const ADMIN_PIN = "2262";
+    const SESSION_KEY = "aizan_session_v14";
+    const BUNDLES_KEY = "aizan_bundles_v14";
+    const PROFILES_KEY = "aizan_profiles_v14";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v14";
+    const TOPUPS_KEY = "aizan_topups_v14";
+
+    let verifiedUser = null;
+    let pendingViewProfile = "";
+    let selectedProfileId = null;
+    let isProfileViewOpen = false;
+    let bundleCounter = 1;
+    let lastPurchaseKeys = [];
+    let currentTopupPhotoData = "";
+
+    function initDefaults() {
+      if (!localStorage.getItem(BUNDLES_KEY)) localStorage.setItem(BUNDLES_KEY, "[]");
+      if (!localStorage.getItem(PROFILES_KEY)) localStorage.setItem(PROFILES_KEY, "[]");
+      if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
+      if (!localStorage.getItem(TOPUPS_KEY)) localStorage.setItem(TOPUPS_KEY, "[]");
+    }
+
+    function getUser(u) {
+      const raw = localStorage.getItem("aizan_user_" + u);
+      return raw ? JSON.parse(raw) : null;
+    }
+    function saveUser(obj) {
+      localStorage.setItem("aizan_user_" + obj.user, JSON.stringify(obj));
+    }
+    function readArr(k) {
+      const raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : [];
+    }
+    function writeArr(k, a) {
+      localStorage.setItem(k, JSON.stringify(a));
+    }
+
+    function showAuthTab(tab) {
+      document.getElementById("loginBox").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("registerBox").style.display = tab === "register" ? "block" : "none";
+      document.getElementById("adminLoginBox").style.display = tab === "admin" ? "block" : "none";
+      document.getElementById("loginTab").classList.toggle("active", tab === "login");
+      document.getElementById("regTab").classList.toggle("active", tab === "register");
+      document.getElementById("adminTab").classList.toggle("active", tab === "admin");
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function handleRegister() {
+      const u = document.getElementById("regUser").value.trim();
+      const p = document.getElementById("regPass").value.trim();
+      if (!u || !p) {
+        document.getElementById("authMsg").textContent = "Enter username and password.";
+        return;
+      }
+      if (getUser(u)) {
+        document.getElementById("authMsg").textContent = "Username already exists.";
+        return;
+      }
+      saveUser({ user: u, pass: p, wallet: 0 });
+      document.getElementById("authMsg").textContent = "Registered! Now login.";
+    }
+
+    function handleResellerLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      const data = getUser(u);
+      if (!data || data.pass !== p) {
+        document.getElementById("authMsg").textContent = "Invalid username or password.";
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "reseller", user: u }));
+      render();
+    }
+
+    function handleAdminLogin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin !== ADMIN_PIN) {
+        document.getElementById("authMsg").textContent = "Invalid Admin PIN.";
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "admin", user: "ADMIN" }));
+      render();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      verifiedUser = null;
+      pendingViewProfile = "";
+      selectedProfileId = null;
+      isProfileViewOpen = false;
+      lastPurchaseKeys = [];
+      render();
+    }
+
+    function showResellerTab(tab) {
+      document.getElementById("rGenSection").style.display = tab === "gen" ? "block" : "none";
+      document.getElementById("rTopupSection").style.display = tab === "topup" ? "block" : "none";
+      document.getElementById("rKeysSection").style.display = tab === "keys" ? "block" : "none";
+      document.getElementById("rNavGen").classList.toggle("active", tab === "gen");
+      document.getElementById("rNavTopup").classList.toggle("active", tab === "topup");
+      document.getElementById("rNavKeys").classList.toggle("active", tab === "keys");
+    }
+
+    function clearBundleInputs() {
+      document.getElementById("bundleName").value = "";
+      document.getElementById("bundleDay").value = "";
+      document.getElementById("bundlePrice").value = "";
+      document.getElementById("bundleKey").value = "";
+    }
+
+    function verifyResellerId() {
+      const u = document.getElementById("verifyUser").value.trim();
+      const p = document.getElementById("verifyPass").value.trim();
+      document.getElementById("verifyErr").textContent = "";
+      document.getElementById("verifyMsg").textContent = "";
+      document.getElementById("moneyAddMsg").textContent = "";
+      document.getElementById("bundleMsg").textContent = "";
+
+      const uData = getUser(u);
+      if (!uData || uData.pass !== p) {
+        verifiedUser = null;
+        pendingViewProfile = "";
+        selectedProfileId = null;
+        isProfileViewOpen = false;
+        document.getElementById("verifiedIdPanel").style.display = "none";
+        document.getElementById("verifyErr").textContent = "ID not verified. Check username and password.";
+        return;
+      }
+
+      verifiedUser = u;
+      pendingViewProfile = "";
+      selectedProfileId = null;
+      isProfileViewOpen = false;
+      bundleCounter = 1;
+      document.getElementById("bundleNum").textContent = "1";
+      clearBundleInputs();
+      document.getElementById("addNewSaveBtn").style.display = "none";
+      document.getElementById("verifyMsg").textContent = "Verified ID: " + u;
+      renderVerifiedPanel();
+    }
+
+    function addMoneyToVerifiedId() {
+      if (!verifiedUser) return;
+      const amt = Number(document.getElementById("addMoneyInput").value);
+      if (!amt || amt <= 0) {
+        document.getElementById("moneyAddMsg").textContent = "Enter valid amount to add.";
+        return;
+      }
+      const uData = getUser(verifiedUser);
+      if (!uData) return;
+      uData.wallet = Number(uData.wallet || 0) + amt;
+      saveUser(uData);
+      document.getElementById("addMoneyInput").value = "";
+      document.getElementById("moneyAddMsg").textContent = "Successful! Added Rs " + amt + ". Balance: Rs " + uData.wallet;
+      renderVerifiedPanel();
+    }
+
+    function deleteMoneyFromVerifiedId() {
+      if (!verifiedUser) return;
+      const amt = Number(document.getElementById("deleteMoneyInput").value);
+      if (!amt || amt <= 0) {
+        document.getElementById("moneyAddMsg").textContent = "Enter valid amount to delete.";
+        return;
+      }
+      const uData = getUser(verifiedUser);
+      if (!uData) return;
+      uData.wallet = Math.max(0, Number(uData.wallet || 0) - amt);
+      saveUser(uData);
+      document.getElementById("deleteMoneyInput").value = "";
+      document.getElementById("moneyAddMsg").textContent = "Successful! Deducted Rs " + amt + ". Remaining Balance: Rs " + uData.wallet;
+      renderVerifiedPanel();
+    }
+
+    function saveBundle(isProfileSave) {
+      if (!verifiedUser) return;
+      const name = document.getElementById("bundleName").value.trim();
+      const day = document.getElementById("bundleDay").value.trim();
+      const priceRaw = document.getElementById("bundlePrice").value.trim();
+      const key = document.getElementById("bundleKey").value.trim();
+
+      if (!name && !day && priceRaw === "" && !key) {
+        document.getElementById("bundleMsg").textContent = "Enter at least Name, Day, Price, or Key.";
+        return;
+      }
+
+      const finalName = name || ("Item-" + bundleCounter);
+      const price = priceRaw === "" ? 0 : Math.max(0, Number(priceRaw));
+
+      const bundles = readArr(BUNDLES_KEY);
+      bundles.push({
+        id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        user: verifiedUser,
+        name: finalName,
+        day: day,
+        price: price,
+        key: key,
+        claimed: false
+      });
+      writeArr(BUNDLES_KEY, bundles);
+
+      if (isProfileSave) {
+        const profiles = readArr(PROFILES_KEY);
+        profiles.push({
+          id: "PRF-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          user: verifiedUser,
+          name: finalName,
+          day: day,
+          price: price,
+          key: key
+        });
+        writeArr(PROFILES_KEY, profiles);
+        document.getElementById("bundleMsg").textContent = "Successful! Profile saved: " + finalName;
+      } else {
+        document.getElementById("bundleMsg").textContent = "Successful! Saved to ID: " + verifiedUser;
+      }
+
+      document.getElementById("addNewSaveBtn").style.display = "block";
+      renderVerifiedPanel();
+    }
+
+    function openNextBundle() {
+      bundleCounter += 1;
+      document.getElementById("bundleNum").textContent = String(bundleCounter);
+      clearBundleInputs();
+      document.getElementById("addNewSaveBtn").style.display = "none";
+      document.getElementById("bundleMsg").textContent = "Ready for Package #" + bundleCounter;
+    }
+
+    function requestProfileView(profId) {
+      pendingViewProfile = profId;
+      isProfileViewOpen = false;
+      document.getElementById("profileAuthBox").style.display = "block";
+      document.getElementById("selectedProfileBox").style.display = "none";
+      document.getElementById("viewAuthUser").value = "";
+      document.getElementById("viewAuthPass").value = "";
+      document.getElementById("viewAuthErr").textContent = "";
+
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === profId);
+      document.getElementById("authTargetProfile").textContent = prof ? prof.name : "";
+    }
+
+    function cancelProfileAuth() {
+      pendingViewProfile = "";
+      document.getElementById("profileAuthBox").style.display = "none";
+      document.getElementById("viewAuthErr").textContent = "";
+    }
+
+    function confirmProfileViewAuth() {
+      if (!verifiedUser || !pendingViewProfile) return;
+      const inUser = document.getElementById("viewAuthUser").value.trim();
+      const inPass = document.getElementById("viewAuthPass").value.trim();
+      const uData = getUser(verifiedUser);
+
+      if (!uData || inUser !== uData.user || inPass !== uData.pass) {
+        document.getElementById("viewAuthErr").textContent = "Invalid Username or Password.";
+        return;
+      }
+
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === pendingViewProfile);
+      if (!prof) return;
+
+      const matchingBundles = readArr(BUNDLES_KEY).filter((b) => b.user === verifiedUser && b.name === prof.name && !b.claimed);
+      const latestKey = matchingBundles.length ? (matchingBundles[matchingBundles.length - 1].key || "") : (prof.key || "");
+
+      selectedProfileId = prof.id;
+      isProfileViewOpen = true;
+      pendingViewProfile = "";
+      document.getElementById("profileAuthBox").style.display = "none";
+      document.getElementById("selectedProfileBox").style.display = "block";
+
+      document.getElementById("activeProfileTitle").textContent = prof.name;
+      document.getElementById("editProfileName").value = prof.name || "";
+      document.getElementById("editProfileDay").value = prof.day || "";
+      document.getElementById("editProfilePrice").value = Number(prof.price || 0);
+      document.getElementById("editProfileKey").value = latestKey;
+
+      document.getElementById("profileAddKeyDay").value = prof.day || "";
+      document.getElementById("profileAddKeyPrice").value = Number(prof.price || 0);
+      document.getElementById("profileAddKeyVal").value = "";
+      document.getElementById("profileActionMsg").textContent = "";
+      renderVerifiedPanel();
+    }
+
+    function closeProfileView() {
+      isProfileViewOpen = false;
+      selectedProfileId = null;
+      document.getElementById("selectedProfileBox").style.display = "none";
+      renderVerifiedPanel();
+    }
+
+    function updateProfileDetails() {
+      if (!verifiedUser || !selectedProfileId) return;
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === selectedProfileId);
+      if (!prof) return;
+
+      const oldName = prof.name;
+      const newName = document.getElementById("editProfileName").value.trim() || oldName;
+      const newDay = document.getElementById("editProfileDay").value.trim();
+      const newPrice = Math.max(0, Number(document.getElementById("editProfilePrice").value || 0));
+      const newKey = document.getElementById("editProfileKey").value.trim();
+
+      prof.name = newName;
+      prof.day = newDay;
+      prof.price = newPrice;
+      prof.key = newKey;
+      writeArr(PROFILES_KEY, profiles);
+
+      const bundles = readArr(BUNDLES_KEY);
+      let updatedExisting = false;
+      bundles.forEach((b) => {
+        if (b.user === verifiedUser && b.name === oldName) {
+          b.name = newName;
+          if (newDay) b.day = newDay;
+          b.price = newPrice;
+          if (!b.claimed && newKey) {
+            b.key = newKey;
+            updatedExisting = true;
+          }
+        }
+      });
+
+      if (!updatedExisting && newKey) {
+        bundles.push({
+          id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          user: verifiedUser,
+          name: newName,
+          day: newDay,
+          price: newPrice,
+          key: newKey,
+          claimed: false
+        });
+      }
+      writeArr(BUNDLES_KEY, bundles);
+
+      document.getElementById("activeProfileTitle").textContent = newName;
+      document.getElementById("profileActionMsg").textContent = "Successful! Saved changes for " + newName + ".";
+      renderVerifiedPanel();
+    }
+
+    function addNewDayKeyToProfile() {
+      if (!verifiedUser || !selectedProfileId) return;
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === selectedProfileId);
+      if (!prof) return;
+
+      const addDay = document.getElementById("profileAddKeyDay").value.trim();
+      const addPrice = Math.max(0, Number(document.getElementById("profileAddKeyPrice").value || prof.price || 0));
+      const addKey = document.getElementById("profileAddKeyVal").value.trim();
+
+      if (!addDay || !addKey) {
+        document.getElementById("profileActionMsg").textContent = "Enter Day and Key.";
+        return;
+      }
+
+      const bundles = readArr(BUNDLES_KEY);
+      bundles.push({
+        id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        user: verifiedUser,
+        name: prof.name,
+        day: addDay,
+        price: addPrice,
+        key: addKey,
+        claimed: false
+      });
+      writeArr(BUNDLES_KEY, bundles);
+
+      document.getElementById("profileAddKeyVal").value = "";
+      document.getElementById("profileActionMsg").textContent = "Successful! Added (" + addDay + " / Rs " + addPrice + ") with key to " + prof.name + ".";
+    }
+
+    function deleteActiveProfile() {
+      if (!verifiedUser || !selectedProfileId) return;
+      const profiles = readArr(PROFILES_KEY);
+      const prof = profiles.find((p) => p.id === selectedProfileId);
+      const profName = prof ? prof.name : "";
+
+      writeArr(PROFILES_KEY, profiles.filter((p) => p.id !== selectedProfileId));
+      if (profName) {
+        writeArr(BUNDLES_KEY, readArr(BUNDLES_KEY).filter((b) => !(b.user === verifiedUser && b.name === profName)));
+      }
+      selectedProfileId = null;
+      isProfileViewOpen = false;
+      document.getElementById("selectedProfileBox").style.display = "none";
+      renderVerifiedPanel();
+    }
+
+    function renderVerifiedPanel() {
+      if (!verifiedUser) return;
+      const uData = getUser(verifiedUser);
+      if (!uData) return;
+
+      document.getElementById("verifiedIdPanel").style.display = "block";
+      document.getElementById("vIdName").textContent = verifiedUser;
+      document.getElementById("vIdWallet").textContent = String(Number(uData.wallet || 0));
+
+      const userProfiles = readArr(PROFILES_KEY).filter((p) => p.user === verifiedUser);
+      document.getElementById("savedProfilesRow").innerHTML = userProfiles.length
+        ? userProfiles.map((p) => `
+            <div class="mini-profile-card ${isProfileViewOpen && p.id === selectedProfileId ? "active" : ""}">
+              <span class="mini-profile-name">${escapeHtml(p.name)}</span>
+              <button class="view-btn" onclick="requestProfileView('${p.id}')">View</button>
+            </div>
+          `).join("")
+        : `<div class="item-sub">No saved profiles yet.</div>`;
+    }
+
+    function populateResellerDropdowns() {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!sess) return;
+      const bundles = readArr(BUNDLES_KEY).filter((b) => b.user === sess.user);
+      const names = [...new Set(bundles.map((b) => b.name).filter(Boolean))];
+      const prodSel = document.getElementById("rProductSelect");
+      const prevName = prodSel.value;
+
+      if (names.length) {
+        prodSel.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        if (names.includes(prevName)) prodSel.value = prevName;
+      } else {
+        prodSel.innerHTML = `<option value="">No items assigned</option>`;
+      }
+      populateDaysForName();
+    }
+
+    function populateDaysForName() {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!sess) return;
+      const selectedName = document.getElementById("rProductSelect").value;
+      const matching = readArr(BUNDLES_KEY).filter((b) => b.user === sess.user && b.name === selectedName);
+      const days = [...new Set(matching.map((m) => m.day).filter(Boolean))];
+      const planSel = document.getElementById("rPlanSelect");
+
+      if (days.length) {
+        planSel.innerHTML = days.map((d) => {
+          const found = matching.find((m) => m.day === d);
+          const pr = found ? Number(found.price || 0) : 0;
+          return `<option value="${escapeHtml(d)}" data-price="${pr}">${escapeHtml(d)}</option>`;
+        }).join("");
+      } else {
+        const pr = matching.length ? Number(matching[0].price || 0) : 0;
+        planSel.innerHTML = `<option value="__DEFAULT__" data-price="${pr}">Standard (Rs ${pr})</option>`;
+      }
+
+      updateTotalCost();
+    }
+
+    function updateTotalCost() {
+      const planSel = document.getElementById("rPlanSelect");
+      const opt = planSel.options[planSel.selectedIndex];
+      const unitPrice = opt ? Number(opt.getAttribute("data-price") || 0) : 0;
+      const qty = Math.max(1, Number(document.getElementById("rQty").value || 1));
+      document.getElementById("rTotalBox").textContent = "Rs " + (unitPrice * qty);
+    }
+
+    function claimAssignedKeys() {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!sess || sess.role !== "reseller") return;
+
+      const uData = getUser(sess.user);
+      if (!uData) return;
+
+      const selectedName = document.getElementById("rProductSelect").value;
+      const selectedDay = document.getElementById("rPlanSelect").value;
+      const qty = Math.max(1, Number(document.getElementById("rQty").value || 1));
+      const opt = document.getElementById("rPlanSelect").options[document.getElementById("rPlanSelect").selectedIndex];
+      const unitPrice = opt ? Number(opt.getAttribute("data-price") || 0) : 0;
+      const totalCost = unitPrice * qty;
+
+      document.getElementById("rGenErr").textContent = "";
+      document.getElementById("rGenMsg").textContent = "";
+
+      const allBundles = readArr(BUNDLES_KEY);
+      const available = allBundles.filter(
+        (b) =>
+          b.user === sess.user &&
+          !b.claimed &&
+          Boolean(b.key) &&
+          (!selectedName || b.name === selectedName) &&
+          (selectedDay === "__DEFAULT__" || !b.day || b.day === selectedDay)
+      );
+
+      if (available.length < qty) {
+        document.getElementById("rGenErr").textContent = "No key added by admin for this selection yet (" + available.length + " available).";
+        document.getElementById("purchaseKeysBox").style.display = "none";
+        return;
+      }
+
+      if (Number(uData.wallet || 0) < totalCost) {
+        document.getElementById("rGenErr").textContent = "Insufficient balance. Need Rs " + totalCost + ".";
+        return;
+      }
+
+      const taken = available.slice(0, qty);
+      taken.forEach((t) => {
+        const idx = allBundles.findIndex((x) => x.id === t.id);
+        if (idx >= 0) allBundles[idx].claimed = true;
+      });
+      writeArr(BUNDLES_KEY, allBundles);
+
+      uData.wallet = Number(uData.wallet || 0) - totalCost;
+      saveUser(uData);
+
+      const delivered = readArr(DELIVERED_KEYS_KEY);
+      const newlyDelivered = taken.map((t) => ({
+        key: t.key,
+        user: sess.user,
+        name: t.name || selectedName,
+        day: t.day || (selectedDay === "__DEFAULT__" ? "Default" : selectedDay)
+      }));
+      writeArr(DELIVERED_KEYS_KEY, newlyDelivered.concat(delivered));
+
+      lastPurchaseKeys = newlyDelivered.map((d) => d.key);
+      document.getElementById("rGenMsg").textContent = "Successful! " + newlyDelivered.length + " key(s) generated. Balance: Rs " + uData.wallet + ".";
+      render();
+    }
+
+    function previewTopupPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        currentTopupPhotoData = e.target.result || "";
+        const img = document.getElementById("rTopupPreview");
+        img.src = currentTopupPhotoData;
+        img.style.display = currentTopupPhotoData ? "block" : "none";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitTopup() {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!sess || sess.role !== "reseller") return;
+      const amt = Number(document.getElementById("rTopupAmt").value);
+      const ref = document.getElementById("rTopupRef").value.trim() || "Manual";
+      if (!amt || amt <= 0) {
+        document.getElementById("rTopupMsg").textContent = "Enter valid amount.";
+        return;
+      }
+      const list = readArr(TOPUPS_KEY);
+      list.unshift({
+        id: "TOP-" + Math.floor(100000 + Math.random() * 900000),
+        user: sess.user,
+        amount: amt,
+        ref: ref,
+        photo: currentTopupPhotoData || "",
+        status: "Pending"
+      });
+      writeArr(TOPUPS_KEY, list);
+
+      document.getElementById("rTopupAmt").value = "";
+      document.getElementById("rTopupRef").value = "";
+      document.getElementById("rTopupPhoto").value = "";
+      currentTopupPhotoData = "";
+      const previewEl = document.getElementById("rTopupPreview");
+      previewEl.src = "";
+      previewEl.style.display = "none";
+
+      document.getElementById("rTopupMsg").textContent = "Successful! Top-up request sent.";
+      render();
+    }
+
+    function approveTopup(id) {
+      const list = readArr(TOPUPS_KEY);
+      const item = list.find((t) => t.id === id);
+      if (!item || item.status !== "Pending") return;
+      const uData = getUser(item.user);
+      if (uData) {
+        uData.wallet = Number(uData.wallet || 0) + Number(item.amount);
+        saveUser(uData);
+      }
+      item.status = "Approved";
+      writeArr(TOPUPS_KEY, list);
+      render();
+    }
+
+    function rejectTopup(id) {
+      const list = readArr(TOPUPS_KEY);
+      const item = list.find((t) => t.id === id);
+      if (!item || item.status !== "Pending") return;
+      item.status = "Rejected";
+      writeArr(TOPUPS_KEY, list);
+      render();
+    }
+
+    function writeToClipboard(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function flashCopiedButton(btn) {
+      if (!btn) return;
+      const orig = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = orig; }, 1000);
+    }
+
+    function copyText(txt, btn) {
+      writeToClipboard(txt);
+      flashCopiedButton(btn);
+    }
+
+    function copyPaymentDetails(btn) {
+      const details = "BANK: BOC\nNAME: vijayakumar\nACCOUNT NUMBER: 86703558\nEZ NUMBER: 0766758678";
+      writeToClipboard(details);
+      flashCopiedButton(btn);
+    }
+
+    function copyAllPurchaseKeys(btn) {
+      if (!lastPurchaseKeys.length) return;
+      writeToClipboard(lastPurchaseKeys.join("\n"));
+      flashCopiedButton(btn);
+    }
+
+    function copyAllMyKeys(btn) {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!sess) return;
+      const keys = readArr(DELIVERED_KEYS_KEY).filter((d) => d.user === sess.user).map((d) => d.key);
+      if (!keys.length) return;
+      writeToClipboard(keys.join("\n"));
+      flashCopiedButton(btn);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function render() {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!sess) {
+        document.getElementById("roleBadge").textContent = "RESELLER PANEL";
+        document.getElementById("walletText").textContent = "Rs 0";
+        document.getElementById("logoutBtn").style.display = "none";
+        document.getElementById("authCard").style.display = "block";
+        document.getElementById("resellerArea").style.display = "none";
+        document.getElementById("adminArea").style.display = "none";
+        return;
+      }
+
+      document.getElementById("logoutBtn").style.display = "inline-block";
+      document.getElementById("authCard").style.display = "none";
+
+      if (sess.role === "reseller") {
+        const uData = getUser(sess.user);
+        if (!uData) return;
+        document.getElementById("roleBadge").textContent = "RESELLER";
+        document.getElementById("walletText").textContent = "Rs " + Number(uData.wallet || 0);
+        document.getElementById("resellerNameLabel").textContent = sess.user;
+        document.getElementById("resellerWallet").textContent = "Rs " + Number(uData.wallet || 0);
+        document.getElementById("resellerArea").style.display = "block";
+        document.getElementById("adminArea").style.display = "none";
+
+        populateResellerDropdowns();
+
+        const myDelivered = readArr(DELIVERED_KEYS_KEY).filter((d) => d.user === sess.user);
+        document.getElementById("resellerKeyCount").textContent = String(myDelivered.length);
+        document.getElementById("rAllKeysList").innerHTML = myDelivered.length
+          ? myDelivered.map((k) => `
+              <div class="item-card">
+                <div class="item-top">
+                  <span>Key: ${escapeHtml(k.key)}</span>
+                  <button class="small-btn" onclick="copyText('${escapeHtml(k.key)}', this)">Copy</button>
+                </div>
+                <div class="item-sub">${escapeHtml(k.name)} · ${escapeHtml(k.day)}</div>
+              </div>
+            `).join("")
+          : `<div class="item-sub">No keys received yet.</div>`;
+
+        if (lastPurchaseKeys.length) {
+          document.getElementById("purchaseKeysBox").style.display = "block";
+          document.getElementById("purchaseKeysList").innerHTML = lastPurchaseKeys.map((k) => `
+            <div class="item-card">
+              <div class="item-top">
+                <span>Key: ${escapeHtml(k)}</span>
+                <button class="small-btn" onclick="copyText('${escapeHtml(k)}', this)">Copy</button>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        const myTopups = readArr(TOPUPS_KEY).filter((t) => t.user === sess.user);
+        document.getElementById("rTopupHistory").innerHTML = myTopups.length
+          ? myTopups.map((t) => `
+              <div class="item-card">
+                <div class="item-top"><span>Rs ${t.amount}</span><span>${t.status}</span></div>
+                <div class="item-sub">Ref: ${escapeHtml(t.ref)}</div>
+                ${t.photo ? `<img src="${t.photo}" class="preview-img" alt="Top-up screenshot" />` : ""}
+              </div>
+            `).join("")
+          : `<div class="item-sub">No top-up requests.</div>`;
+      } else {
+        document.getElementById("roleBadge").textContent = "MAIN ADMIN";
+        document.getElementById("walletText").textContent = "ADMIN";
+        document.getElementById("resellerArea").style.display = "none";
+        document.getElementById("adminArea").style.display = "block";
+
+        if (verifiedUser) renderVerifiedPanel();
+
+        const topups = readArr(TOPUPS_KEY);
+        document.getElementById("aTopupList").innerHTML = topups.length
+          ? topups.map((t) => `
+              <div class="item-card">
+                <div class="item-top"><span>${escapeHtml(t.user)} — Rs ${t.amount}</span><span>${t.status}</span></div>
+                <div class="item-sub">${t.id} | Ref: ${escapeHtml(t.ref)}</div>
+                ${t.photo ? `<img src="${t.photo}" class="preview-img" alt="Top-up screenshot" />` : ""}
+                ${t.status === "Pending" ? `
+                  <div class="action-row">
+                    <button class="approve-btn" onclick="approveTopup('${t.id}')">Approve</button>
+                    <button class="reject-btn" onclick="rejectTopup('${t.id}')">Reject</button>
+                  </div>
+                ` : ""}
+              </div>
+            `).join("")
+          : `<div class="item-sub">No pending top-ups.</div>`;
+      }
+    }
+
+    initDefaults();
+    render();
+  </script>
+</body>
+</html>
