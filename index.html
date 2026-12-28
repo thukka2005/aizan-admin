@@ -131,6 +131,28 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
     .inline-add { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
     .inline-add input { flex: 1; }
+    .profiles-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .all-reseller-edit-btn {
+      padding: 7px 12px;
+      border: 1px solid #8a5cff;
+      border-radius: 8px;
+      background: #47219e;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .all-reseller-edit-btn.active {
+      background: #6c38e8;
+      border-color: #b794ff;
+    }
     .mini-profiles-grid {
       display: flex;
       flex-wrap: wrap;
@@ -447,10 +469,64 @@
             <div class="status" id="bundleMsg"></div>
           </div>
 
-          <!-- Saved Profiles (Only added via Profile Save) -->
+          <!-- Saved Profiles + All Reseller Edit Button -->
           <div class="sub-box">
-            <h4 style="margin:0 0 6px;">Saved Profiles</h4>
+            <div class="profiles-header-row">
+              <h4 style="margin:0;">Saved Profiles</h4>
+              <button type="button" class="all-reseller-edit-btn" id="allResellerEditBtn" onclick="openAllResellerEditAuth()">All Reseller Edit</button>
+            </div>
             <div class="mini-profiles-grid" id="savedProfilesRow"></div>
+          </div>
+
+          <!-- Exact Same Username & Password Verification Box Inside All Reseller Edit -->
+          <div class="sub-box" id="allResellerAuthBox" style="display:none;">
+            <div class="item-top">
+              <span>All Reseller Edit — Verify Reseller ID</span>
+              <button type="button" class="reject-btn" onclick="cancelAllResellerEdit()">Close</button>
+            </div>
+
+            <label>Reseller Username</label>
+            <input type="text" id="allEditVerifyUser" placeholder="Enter reseller username" />
+
+            <label>Reseller Password</label>
+            <input type="password" id="allEditVerifyPass" placeholder="Enter reseller password" />
+
+            <button type="button" class="primary-btn" onclick="verifyForAllResellerEdit()">Verify ID</button>
+            <div class="err-status" id="allEditVerifyErr"></div>
+            <div class="status" id="allEditVerifyMsg"></div>
+          </div>
+
+          <!-- Inner All Reseller Edit Editor With Save Button -->
+          <div class="sub-box" id="allResellerEditorBox" style="display:none;">
+            <div class="item-top">
+              <span>All Reseller Edit: <span id="allEditTargetName"></span></span>
+              <button type="button" class="reject-btn" onclick="cancelAllResellerEdit()">Close</button>
+            </div>
+
+            <label>Reseller Username</label>
+            <input type="text" id="allEditUsername" />
+
+            <label>Reseller Password</label>
+            <input type="text" id="allEditPassword" />
+
+            <label>Wallet Balance (Rs)</label>
+            <input type="number" id="allEditWallet" min="0" />
+
+            <label>Product / Name</label>
+            <input type="text" id="allEditProdName" placeholder="e.g. REZZX" />
+
+            <label>Day</label>
+            <input type="text" id="allEditDay" placeholder="e.g. 1 Day or 30 Days" />
+
+            <label>Price (Rs)</label>
+            <input type="number" id="allEditPrice" min="0" />
+
+            <label>Key</label>
+            <input type="text" id="allEditKey" placeholder="Enter or edit key" />
+
+            <button type="button" class="primary-btn" onclick="saveAllResellerEdit()">Save</button>
+            <div class="err-status" id="allEditSaveErr"></div>
+            <div class="status" id="allEditSaveMsg"></div>
           </div>
 
           <!-- Auth Prompt When View Is Clicked -->
@@ -521,13 +597,17 @@
 
   <script>
     const ADMIN_PIN = "2262";
-    const SESSION_KEY = "aizan_session_v14";
-    const BUNDLES_KEY = "aizan_bundles_v14";
-    const PROFILES_KEY = "aizan_profiles_v14";
-    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v14";
-    const TOPUPS_KEY = "aizan_topups_v14";
+    const DEFAULT_RESELLER = { user: "aizan", pass: "1234", wallet: 0 };
+    const SESSION_KEY = "aizan_session_v15";
+    const BUNDLES_KEY = "aizan_bundles_v15";
+    const PROFILES_KEY = "aizan_profiles_v15";
+    const DELIVERED_KEYS_KEY = "aizan_delivered_keys_v15";
+    const TOPUPS_KEY = "aizan_topups_v15";
 
     let verifiedUser = null;
+    let allEditTargetUser = null;
+    let isAllResellerAuthOpen = false;
+    let isAllResellerEditorOpen = false;
     let pendingViewProfile = "";
     let selectedProfileId = null;
     let isProfileViewOpen = false;
@@ -536,6 +616,9 @@
     let currentTopupPhotoData = "";
 
     function initDefaults() {
+      if (!getUser(DEFAULT_RESELLER.user)) {
+        saveUser({ ...DEFAULT_RESELLER });
+      }
       if (!localStorage.getItem(BUNDLES_KEY)) localStorage.setItem(BUNDLES_KEY, "[]");
       if (!localStorage.getItem(PROFILES_KEY)) localStorage.setItem(PROFILES_KEY, "[]");
       if (!localStorage.getItem(DELIVERED_KEYS_KEY)) localStorage.setItem(DELIVERED_KEYS_KEY, "[]");
@@ -543,11 +626,16 @@
     }
 
     function getUser(u) {
+      if (!u) return null;
       const raw = localStorage.getItem("aizan_user_" + u);
       return raw ? JSON.parse(raw) : null;
     }
     function saveUser(obj) {
       localStorage.setItem("aizan_user_" + obj.user, JSON.stringify(obj));
+    }
+    function removeUser(u) {
+      if (!u) return;
+      localStorage.removeItem("aizan_user_" + u);
     }
     function readArr(k) {
       const raw = localStorage.getItem(k);
@@ -607,6 +695,9 @@
     function handleLogout() {
       localStorage.removeItem(SESSION_KEY);
       verifiedUser = null;
+      allEditTargetUser = null;
+      isAllResellerAuthOpen = false;
+      isAllResellerEditorOpen = false;
       pendingViewProfile = "";
       selectedProfileId = null;
       isProfileViewOpen = false;
@@ -630,6 +721,18 @@
       document.getElementById("bundleKey").value = "";
     }
 
+    function resetAllResellerEditState() {
+      allEditTargetUser = null;
+      isAllResellerAuthOpen = false;
+      isAllResellerEditorOpen = false;
+      document.getElementById("allResellerAuthBox").style.display = "none";
+      document.getElementById("allResellerEditorBox").style.display = "none";
+      document.getElementById("allEditVerifyErr").textContent = "";
+      document.getElementById("allEditVerifyMsg").textContent = "";
+      document.getElementById("allEditSaveErr").textContent = "";
+      document.getElementById("allEditSaveMsg").textContent = "";
+    }
+
     function verifyResellerId() {
       const u = document.getElementById("verifyUser").value.trim();
       const p = document.getElementById("verifyPass").value.trim();
@@ -644,6 +747,7 @@
         pendingViewProfile = "";
         selectedProfileId = null;
         isProfileViewOpen = false;
+        resetAllResellerEditState();
         document.getElementById("verifiedIdPanel").style.display = "none";
         document.getElementById("verifyErr").textContent = "ID not verified. Check username and password.";
         return;
@@ -653,11 +757,195 @@
       pendingViewProfile = "";
       selectedProfileId = null;
       isProfileViewOpen = false;
+      resetAllResellerEditState();
       bundleCounter = 1;
       document.getElementById("bundleNum").textContent = "1";
       clearBundleInputs();
       document.getElementById("addNewSaveBtn").style.display = "none";
       document.getElementById("verifyMsg").textContent = "Verified ID: " + u;
+      renderVerifiedPanel();
+    }
+
+    function openAllResellerEditAuth() {
+      if (!verifiedUser) return;
+      isAllResellerAuthOpen = true;
+      isAllResellerEditorOpen = false;
+      allEditTargetUser = null;
+      isProfileViewOpen = false;
+      selectedProfileId = null;
+      pendingViewProfile = "";
+
+      document.getElementById("profileAuthBox").style.display = "none";
+      document.getElementById("selectedProfileBox").style.display = "none";
+      document.getElementById("allResellerAuthBox").style.display = "block";
+      document.getElementById("allResellerEditorBox").style.display = "none";
+      document.getElementById("allEditVerifyUser").value = "";
+      document.getElementById("allEditVerifyPass").value = "";
+      document.getElementById("allEditVerifyErr").textContent = "";
+      document.getElementById("allEditVerifyMsg").textContent = "";
+      document.getElementById("allEditSaveErr").textContent = "";
+      document.getElementById("allEditSaveMsg").textContent = "";
+      renderVerifiedPanel();
+    }
+
+    function cancelAllResellerEdit() {
+      resetAllResellerEditState();
+      renderVerifiedPanel();
+    }
+
+    function verifyForAllResellerEdit() {
+      const u = document.getElementById("allEditVerifyUser").value.trim();
+      const p = document.getElementById("allEditVerifyPass").value.trim();
+      document.getElementById("allEditVerifyErr").textContent = "";
+      document.getElementById("allEditVerifyMsg").textContent = "";
+
+      const uData = getUser(u);
+      if (!uData || uData.pass !== p) {
+        document.getElementById("allEditVerifyErr").textContent = "ID not verified. Check username and password.";
+        return;
+      }
+
+      allEditTargetUser = u;
+      isAllResellerEditorOpen = true;
+      document.getElementById("allResellerEditorBox").style.display = "block";
+      document.getElementById("allEditVerifyMsg").textContent = "Verified ID: " + u;
+      document.getElementById("allEditTargetName").textContent = u;
+
+      const userBundles = readArr(BUNDLES_KEY).filter((b) => b.user === u && !b.claimed);
+      const userProfiles = readArr(PROFILES_KEY).filter((pr) => pr.user === u);
+      const latestBundle = userBundles.length ? userBundles[userBundles.length - 1] : null;
+      const latestProfile = userProfiles.length ? userProfiles[userProfiles.length - 1] : null;
+
+      document.getElementById("allEditUsername").value = uData.user || "";
+      document.getElementById("allEditPassword").value = uData.pass || "";
+      document.getElementById("allEditWallet").value = Number(uData.wallet || 0);
+      document.getElementById("allEditProdName").value = (latestBundle && latestBundle.name) || (latestProfile && latestProfile.name) || "";
+      document.getElementById("allEditDay").value = (latestBundle && latestBundle.day) || (latestProfile && latestProfile.day) || "";
+      document.getElementById("allEditPrice").value = latestBundle
+        ? Number(latestBundle.price || 0)
+        : (latestProfile ? Number(latestProfile.price || 0) : 0);
+      document.getElementById("allEditKey").value = (latestBundle && latestBundle.key) || (latestProfile && latestProfile.key) || "";
+      document.getElementById("allEditSaveErr").textContent = "";
+      document.getElementById("allEditSaveMsg").textContent = "";
+    }
+
+    function saveAllResellerEdit() {
+      if (!allEditTargetUser) return;
+      const oldUser = allEditTargetUser;
+      const oldData = getUser(oldUser);
+      if (!oldData) return;
+
+      const newUser = document.getElementById("allEditUsername").value.trim();
+      const newPass = document.getElementById("allEditPassword").value.trim();
+      const newWallet = Math.max(0, Number(document.getElementById("allEditWallet").value || 0));
+      const prodName = document.getElementById("allEditProdName").value.trim();
+      const dayVal = document.getElementById("allEditDay").value.trim();
+      const priceVal = Math.max(0, Number(document.getElementById("allEditPrice").value || 0));
+      const keyVal = document.getElementById("allEditKey").value.trim();
+
+      document.getElementById("allEditSaveErr").textContent = "";
+      document.getElementById("allEditSaveMsg").textContent = "";
+
+      if (!newUser || !newPass) {
+        document.getElementById("allEditSaveErr").textContent = "Enter reseller username and password.";
+        return;
+      }
+
+      if (newUser !== oldUser && getUser(newUser)) {
+        document.getElementById("allEditSaveErr").textContent = "Username already exists.";
+        return;
+      }
+
+      saveUser({
+        ...oldData,
+        user: newUser,
+        pass: newPass,
+        wallet: newWallet
+      });
+
+      if (newUser !== oldUser) {
+        removeUser(oldUser);
+      }
+
+      const bundles = readArr(BUNDLES_KEY);
+      bundles.forEach((b) => {
+        if (b.user === oldUser) {
+          b.user = newUser;
+        }
+      });
+
+      const profiles = readArr(PROFILES_KEY);
+      profiles.forEach((p) => {
+        if (p.user === oldUser) {
+          p.user = newUser;
+        }
+      });
+
+      const delivered = readArr(DELIVERED_KEYS_KEY);
+      delivered.forEach((d) => {
+        if (d.user === oldUser) {
+          d.user = newUser;
+        }
+      });
+      writeArr(DELIVERED_KEYS_KEY, delivered);
+
+      const topups = readArr(TOPUPS_KEY);
+      topups.forEach((t) => {
+        if (t.user === oldUser) {
+          t.user = newUser;
+        }
+      });
+      writeArr(TOPUPS_KEY, topups);
+
+      if (prodName || dayVal || keyVal || priceVal > 0) {
+        const finalName = prodName || "Default";
+        const unclaimedIdx = bundles.findIndex((b) => b.user === newUser && !b.claimed);
+        if (unclaimedIdx >= 0) {
+          bundles[unclaimedIdx].name = finalName;
+          bundles[unclaimedIdx].day = dayVal;
+          bundles[unclaimedIdx].price = priceVal;
+          if (keyVal) bundles[unclaimedIdx].key = keyVal;
+        } else {
+          bundles.push({
+            id: "BND-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            user: newUser,
+            name: finalName,
+            day: dayVal,
+            price: priceVal,
+            key: keyVal,
+            claimed: false
+          });
+        }
+
+        const existingProfIdx = profiles.findIndex((pr) => pr.user === newUser && pr.name === finalName);
+        if (existingProfIdx >= 0) {
+          profiles[existingProfIdx].day = dayVal;
+          profiles[existingProfIdx].price = priceVal;
+          if (keyVal) profiles[existingProfIdx].key = keyVal;
+        } else if (prodName) {
+          profiles.push({
+            id: "PRF-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            user: newUser,
+            name: finalName,
+            day: dayVal,
+            price: priceVal,
+            key: keyVal
+          });
+        }
+      }
+
+      writeArr(BUNDLES_KEY, bundles);
+      writeArr(PROFILES_KEY, profiles);
+
+      if (verifiedUser === oldUser) {
+        verifiedUser = newUser;
+        document.getElementById("verifyUser").value = newUser;
+        document.getElementById("verifyPass").value = newPass;
+      }
+
+      allEditTargetUser = newUser;
+      document.getElementById("allEditTargetName").textContent = newUser;
+      document.getElementById("allEditSaveMsg").textContent = "Saved! Updated " + newUser + " successfully.";
       renderVerifiedPanel();
     }
 
@@ -749,6 +1037,7 @@
     }
 
     function requestProfileView(profId) {
+      resetAllResellerEditState();
       pendingViewProfile = profId;
       isProfileViewOpen = false;
       document.getElementById("profileAuthBox").style.display = "block";
@@ -917,6 +1206,7 @@
       document.getElementById("verifiedIdPanel").style.display = "block";
       document.getElementById("vIdName").textContent = verifiedUser;
       document.getElementById("vIdWallet").textContent = String(Number(uData.wallet || 0));
+      document.getElementById("allResellerEditBtn").classList.toggle("active", isAllResellerAuthOpen || isAllResellerEditorOpen);
 
       const userProfiles = readArr(PROFILES_KEY).filter((p) => p.user === verifiedUser);
       document.getElementById("savedProfilesRow").innerHTML = userProfiles.length
